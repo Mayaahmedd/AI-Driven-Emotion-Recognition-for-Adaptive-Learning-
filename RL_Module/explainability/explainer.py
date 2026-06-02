@@ -11,7 +11,7 @@ from typing import Any, Dict, Optional, Union
 import numpy as np
 
 from RL_Module import config
-from RL_Module.mdp_definition import BEST_ACTION_MAP, ID_TO_ACTION, ID_TO_EMOTION, StudentState
+from RL_Module.mdp_definition import ACTION_TO_ID, BEST_ACTION_MAP, ID_TO_ACTION, ID_TO_EMOTION, StudentState
 
 
 def _to_state(obs: Union[np.ndarray, StudentState]) -> StudentState:
@@ -33,10 +33,12 @@ def reason_for(
 
     if persistent_flag:
         return "Emergency - reducing cognitive overload"
-    if state.knowledge < 0.3 and action == 4:
+    if state.knowledge < 0.3 and action == ACTION_TO_ID["scaffold"]:
         return "Low knowledge - scaffolding basics"
-    if state.knowledge > 0.7 and action == 1:
+    if state.knowledge > 0.7 and action == ACTION_TO_ID["harder_problem"]:
         return "Mastery approaching - advancing level"
+    if action == ACTION_TO_ID["no_action"]:
+        return "Agent observing - no intervention needed"
 
     return Explainer.REASONS.get(
         (emotion, action_name), "Agent selected optimal policy action"
@@ -45,17 +47,17 @@ def reason_for(
 
 class Explainer:
     REASONS = {
-        ("confused", "give_hint"): "Confusion detected - providing hint",
+        ("confused", "hint"): "Confusion detected - providing hint",
         ("confused", "explanation"): "Confusion detected - clarifying concept",
-        ("confused", "strategy_guidance"): "Confusion detected - teaching strategy",
-        ("frustrated", "change_pacing"): "Frustration detected - slowing pace",
-        ("frustrated", "autonomy_support"): "Frustration detected - restoring agency",
-        ("frustrated", "easier_question"): "Frustration detected - reducing difficulty",
-        ("bored", "motivational_message"): "Boredom detected - motivating student",
-        ("bored", "autonomy_support"): "Boredom detected - restoring choice",
-        ("engaged", "reflection_prompt"): "High engagement - deepening thinking",
-        ("engaged", "harder_question"): "High engagement - increasing challenge",
+        ("confused", "scaffold"): "Confusion detected - structured scaffolding",
+        ("frustrated", "break"): "Frustration detected - slowing pace",
+        ("frustrated", "encouragement"): "Frustration detected - motivating student",
+        ("frustrated", "simplify_problem"): "Frustration detected - reducing difficulty",
+        ("bored", "encouragement"): "Boredom detected - motivating student",
+        ("bored", "harder_problem"): "Boredom detected - increasing challenge",
+        ("engaged", "harder_problem"): "High engagement - increasing challenge",
         ("engaged", "scaffold"): "High engagement - structured scaffolding",
+        ("engaged", "explanation"): "High engagement - deepening understanding",
     }
 
     def __init__(self, algorithm: str = "default", log_dir: Optional[Path] = None):

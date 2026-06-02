@@ -8,6 +8,7 @@ import gymnasium as gym
 import numpy as np
 
 from RL_Module.agents.base_agent import BaseAgent
+from RL_Module.mdp_definition import ACTION_DIM, ACTION_TO_ID
 
 
 class RandomAgent(BaseAgent):
@@ -24,10 +25,10 @@ class RandomAgent(BaseAgent):
 
     def predict(self, obs: np.ndarray, action_mask: Optional[np.ndarray] = None) -> int:
         if action_mask is None:
-            return int(self._rng.integers(0, 10))
+            return int(self._rng.integers(0, ACTION_DIM))
         available = np.where(action_mask == 1)[0]
         if len(available) == 0:
-            return 0
+            return ACTION_TO_ID["no_action"]
         return int(self._rng.choice(available))
 
     def save(self, path: str) -> None:

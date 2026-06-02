@@ -25,6 +25,11 @@ def generate_population(
             beta_s=float(rng.uniform(0.1, 1.0)),
             lambda_s=float(rng.uniform(0.01, 0.3)),
             rho_s=float(rng.uniform(0.1, 1.0)),
+            frustration_tolerance=float(rng.uniform(0.2, 1.0)),
+            boredom_sensitivity=float(rng.uniform(0.2, 1.0)),
+            engagement_recovery=float(rng.uniform(0.2, 0.9)),
+            confidence=float(rng.uniform(-0.2, 0.3)),
+            persistence=float(rng.uniform(0.1, 0.9)),
             student_id=i,
         )
         student.student_type = student.classify_type()

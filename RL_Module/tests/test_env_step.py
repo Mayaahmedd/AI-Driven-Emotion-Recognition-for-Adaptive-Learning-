@@ -27,7 +27,7 @@ def test_masked_action_raises():
     env = StudentEnv(max_episode_steps=5, population_seed=0)
     env.reset(seed=0)
     mask = env.get_action_mask()
-    blocked = [i for i in range(10) if mask[i] == 0]
+    blocked = [i for i in range(8) if mask[i] == 0]
     if blocked:
         try:
             env.step(blocked[0])

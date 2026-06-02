@@ -45,7 +45,7 @@ EPISODE_COLUMNS = [
     "steps_taken",
     "adaptation_accuracy",
     "convergence_flag",
-] + [f"action_{i}_count" for i in range(10)]
+] + [f"action_{i}_count" for i in range(8)]
 
 
 class CSVLogger:

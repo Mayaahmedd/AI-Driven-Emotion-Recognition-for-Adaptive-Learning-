@@ -31,5 +31,5 @@ def test_reward_action_invariant():
     """Same state transition must give identical reward for any action."""
     prev = StudentState(0.4, 0.6, 0.3, 0.4, 0.2, 2)
     new = StudentState(0.5, 0.7, 0.2, 0.3, 0.1, 3)
-    rewards = [compute_reward(prev, a, new) for a in range(10)]
+    rewards = [compute_reward(prev, a, new) for a in range(8)]
     assert len(set(round(r, 6) for r in rewards)) == 1

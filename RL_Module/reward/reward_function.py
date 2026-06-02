@@ -1,21 +1,13 @@
 """
-Reward function R - equal weighting across outcome dimensions.
+Multi-objective educational reward (action-agnostic).
 
-Equal weights (W = 1/7) are used deliberately to avoid introducing researcher
-bias into the learning signal. This design choice follows the principle of
-minimal assumptions: in the absence of empirical data quantifying the relative
-importance of each affective dimension, equal weighting is the most
-epistemically honest approach (Dawes, 1979).
+r_t = wk * delta_k_norm + we * engagement - wf * frustration - wb * boredom - wc * confusion
 
-The priority ordering of outcomes is instead encoded in:
-  - The transition function (which dimensions change most per action)
-  - The action masking rules (which prevent harmful actions)
-  - The optimal zone bonus (which rewards holistic good states)
+Weights come from config.REWARD_PRESETS / REWARD_WEIGHTS or sensitivity overrides.
+Optional legacy terms (zone bonus, wrong-answer penalty) via config flags.
 
-Reference: Dawes, R.M. (1979). The robust beauty of improper linear models
-in decision making. American Psychologist, 34(7), 571-582.
-
-This module contains ZERO references to action IDs in the reward signal.
+Numerical weights are literature-inspired simulator hyperparameters calibrated
+through sensitivity analysis — not universal psychological constants.
 """
 
 from __future__ import annotations
@@ -25,7 +17,7 @@ from typing import Any, Optional, Union
 import numpy as np
 
 from RL_Module import config
-from RL_Module.mdp_definition import StudentState
+from RL_Module.mdp_definition import ACTION_TO_ID, StudentState
 
 
 def _to_state(state: Union[np.ndarray, StudentState]) -> StudentState:
@@ -41,34 +33,17 @@ def compute_reward(
     persistent_flag: bool = False,
     last_answer_correct: bool = True,
     last_answer_wrong: Optional[bool] = None,
+    strict_no_emotion: bool = False,
     **kwargs: Any,
 ) -> float:
     """
-    Equal-weight reward (Dawes, 1979).
+    Multi-objective reward. Optional no_action struggle penalty when student needs intervention.
 
-    Seven terms with per-term weights (default W = 1/7 each):
-      + delta_k_norm, + delta_e, - confusion, - boredom,
-      + frustration_term, + zone_bonus, - wrong_answer_term
-
-    The action parameter is retained for API compatibility but is never used.
-    Sensitivity overrides use W_knowledge, W_engagement, W_affective, etc.
+    strict_no_emotion: knowledge-only reward r = wk * delta_k_norm (+ optional wrong-answer term).
+    Same weight preset as full mode; affect terms are excluded, not re-weighted.
     """
-    sw = config.SENSITIVITY_WEIGHTS if config.USE_SENSITIVITY_WEIGHTS else {}
-
-    w_default = sw.get("W", 1.0 / 7.0)
-    w_k = sw.get("W_knowledge", w_default)
-    w_e = sw.get("W_engagement", w_default)
-    w_conf = sw.get("W_confusion", sw.get("W_affective", w_default))
-    w_bored = sw.get("W_boredom", sw.get("W_affective", w_default))
-    w_frust = sw.get("W_frustration", sw.get("W_affective", w_default))
-    w_zone = sw.get("W_zone", w_default)
-    w_wrong = sw.get("W_wrong", w_default)
-
-    frust_high = sw.get("frustration_high_threshold", config.FRUSTRATION_HIGH_THRESHOLD)
-    frust_pen = sw.get("frustration_penalty_high", config.FRUSTRATION_PENALTY_HIGH)
-    persist_pen = sw.get("persistent_penalty", config.PERSISTENT_PENALTY)
-    zone_bonus_val = sw.get("zone_bonus", config.ZONE_BONUS)
-    wrong_pen = sw.get("wrong_answer_penalty", config.WRONG_ANSWER_PENALTY)
+    weights = config.get_reward_weights()
+    wk = float(weights.get("wk", 0.5))
 
     prev = _to_state(prev_state)
     new = _to_state(new_state)
@@ -83,32 +58,49 @@ def compute_reward(
         -1.0,
         1.0,
     )
-    delta_e = new.engagement - prev.engagement
 
-    if persistent_flag:
-        frustration_term = -persist_pen
-    elif new.frustration > frust_high:
-        frustration_term = -frust_pen
-    else:
-        frustration_term = 0.0  # productive frustration (0.3 < f <= high): no penalty
+    if strict_no_emotion:
+        total = wk * delta_k_norm
+        if config.USE_WRONG_ANSWER_PENALTY and last_answer_wrong:
+            total -= wk * float(config.WRONG_ANSWER_PENALTY)
+        return float(np.clip(total, -1.0, 1.0))
 
-    in_zone = (
-        new.knowledge > config.ZONE_MIN_KNOWLEDGE
-        and new.engagement > config.ZONE_MIN_ENGAGEMENT
-        and new.frustration < config.ZONE_MAX_FRUSTRATION
-        and new.confusion < config.ZONE_MAX_CONFUSION
-        and new.boredom < config.ZONE_MAX_BOREDOM
-    )
-    zone_bonus = zone_bonus_val if in_zone else 0.0
-    wrong_term = wrong_pen if last_answer_wrong else 0.0
+    we = float(weights.get("we", 0.2))
+    wf = float(weights.get("wf", 0.15))
+    wb = float(weights.get("wb", 0.10))
+    wc = float(weights.get("wc", 0.05))
 
     total = (
-        w_k * delta_k_norm
-        + w_e * delta_e
-        - w_conf * new.confusion
-        - w_bored * new.boredom
-        + w_frust * frustration_term
-        + w_zone * zone_bonus
-        - w_wrong * wrong_term
+        wk * delta_k_norm
+        + we * new.engagement
+        - wf * new.frustration
+        - wb * new.boredom
+        - wc * new.confusion
     )
+
+    if persistent_flag:
+        total -= wf * float(config.PERSISTENT_PENALTY)
+
+    if config.USE_ZONE_BONUS:
+        in_zone = (
+            new.knowledge > config.ZONE_MIN_KNOWLEDGE
+            and new.engagement > config.ZONE_MIN_ENGAGEMENT
+            and new.frustration < config.ZONE_MAX_FRUSTRATION
+            and new.confusion < config.ZONE_MAX_CONFUSION
+            and new.boredom < config.ZONE_MAX_BOREDOM
+        )
+        if in_zone:
+            total += wk * float(config.ZONE_BONUS)
+
+    if config.USE_WRONG_ANSWER_PENALTY and last_answer_wrong:
+        total -= wk * float(config.WRONG_ANSWER_PENALTY)
+
+    if action == ACTION_TO_ID["no_action"]:
+        struggling = (
+            new.confusion > config.NO_ACTION_CONFUSION_THRESH
+            or new.frustration > config.NO_ACTION_FRUSTRATION_THRESH
+        )
+        if struggling:
+            total -= float(config.NO_ACTION_STRUGGLE_PENALTY)
+
     return float(np.clip(total, -1.0, 1.0))

@@ -120,7 +120,7 @@ def plot_action_heatmap(
             df = _load_episode_csv(algo, seed)
             if df is None:
                 continue
-            for i in range(10):
+            for i in range(8):
                 col = f"action_{i}_count"
                 if col in df.columns:
                     counts[i] += df[col].sum()
@@ -129,8 +129,8 @@ def plot_action_heatmap(
 
     fig, ax = plt.subplots(figsize=(12, 5))
     im = ax.imshow(usage, aspect="auto", cmap="viridis", vmin=0, vmax=1)
-    ax.set_xticks(range(10))
-    ax.set_xticklabels([ID_TO_ACTION[i][:10] for i in range(10)], rotation=45, ha="right")
+    ax.set_xticks(range(8))
+    ax.set_xticklabels([ID_TO_ACTION[i][:10] for i in range(8)], rotation=45, ha="right")
     ax.set_yticks(range(len(algo_list)))
     ax.set_yticklabels(algo_list)
     ax.set_title("Action Usage Heatmap (algorithm x action)")
