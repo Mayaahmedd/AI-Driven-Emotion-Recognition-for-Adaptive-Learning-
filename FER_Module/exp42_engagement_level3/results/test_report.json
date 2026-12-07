@@ -1,0 +1,82 @@
+{
+  "model": "Exp42 (engagement = level 3) Multilabel ResNet50 + SE + 2-layer BiLSTM + Attention + 24 Frames",
+  "thresholds": {
+    "Boredom": 0.45000000000000007,
+    "Engagement": 0.40000000000000013,
+    "Confusion": 0.5500000000000002,
+    "Frustration": 0.6500000000000001
+  },
+  "exact_match_accuracy": 0.17825112107623317,
+  "per_label_accuracy": {
+    "Boredom": 0.42769058295964124,
+    "Engagement": 0.4915919282511211,
+    "Confusion": 0.8621076233183856,
+    "Frustration": 0.929932735426009
+  },
+  "macro_f1": 0.3607079499495007,
+  "micro_f1": 0.47832992965736326,
+  "samples_f1": 0.41976831091180866,
+  "weighted_f1": 0.48194137078295735,
+  "per_label_auc": {
+    "Boredom": 0.584815596138293,
+    "Engagement": 0.5944476810456192,
+    "Confusion": 0.5857758603815393,
+    "Frustration": 0.6146713615023474
+  },
+  "classification_report": {
+    "Boredom": {
+      "precision": 0.22289156626506024,
+      "recall": 0.6870026525198939,
+      "f1-score": 0.336582196231319,
+      "support": 377.0
+    },
+    "Engagement": {
+      "precision": 0.47024952015355087,
+      "recall": 0.902948402948403,
+      "f1-score": 0.6184265881363062,
+      "support": 814.0
+    },
+    "Confusion": {
+      "precision": 0.23668639053254437,
+      "recall": 0.25477707006369427,
+      "f1-score": 0.24539877300613497,
+      "support": 157.0
+    },
+    "Frustration": {
+      "precision": 0.23529411764705882,
+      "recall": 0.25,
+      "f1-score": 0.24242424242424243,
+      "support": 80.0
+    },
+    "micro avg": {
+      "precision": 0.35381000335683116,
+      "recall": 0.7380952380952381,
+      "f1-score": 0.47832992965736326,
+      "support": 1428.0
+    },
+    "macro avg": {
+      "precision": 0.2912803986495536,
+      "recall": 0.5236820313829977,
+      "f1-score": 0.3607079499495007,
+      "support": 1428.0
+    },
+    "weighted avg": {
+      "precision": 0.3661040074315772,
+      "recall": 0.7380952380952381,
+      "f1-score": 0.48194137078295735,
+      "support": 1428.0
+    },
+    "samples avg": {
+      "precision": 0.38125934230194325,
+      "recall": 0.5180306427503737,
+      "f1-score": 0.41976831091180866,
+      "support": 1428.0
+    }
+  },
+  "label_cols": [
+    "Boredom",
+    "Engagement",
+    "Confusion",
+    "Frustration"
+  ]
+}

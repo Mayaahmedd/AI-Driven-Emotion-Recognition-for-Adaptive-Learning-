@@ -13,14 +13,15 @@ Everything else is identical to exp38: hyperparameters, oversampling, thresholds
 
 ## Run on Kaggle (GPU T4)
 
-1. Upload the folder `labels/` as a new Kaggle dataset named **`daisee-labels-exp42`**. It contains `train/val/test_multilabel_exp42.csv`, built by `build_labels_exp42.py` from the official DAiSEE label files.
-2. Attach both datasets to the notebook: your existing `daisee-farmes` (frames) and `daisee-labels-exp42`. Check the mount path. The scripts expect `/kaggle/input/datasets/mayaahmedd59/daisee-labels-exp42`; if Kaggle shows another path, edit `LABEL_DIR` at the top of the three scripts.
-3. Upload `src_exp42/` to `/kaggle/working/FER_Project/src_exp42`, then run:
+The easiest way is the ready-made notebook in `kaggle_kernel/`. `run_exp42.py` builds the exp42 labels on Kaggle from the official label files in the attached dataset, writes the `src_exp42` scripts and runs all three steps. With the Kaggle CLI (v2+) logged in, run:
 
 ```bash
-python /kaggle/working/FER_Project/src_exp42/make_balanced_csv_exp42.py
-python /kaggle/working/FER_Project/src_exp42/train_exp42.py
-python /kaggle/working/FER_Project/src_exp42/evaluate_exp42.py
+kaggle kernels push -p FER_Module/exp42_engagement_level3/kaggle_kernel --accelerator NvidiaTeslaT4
+kaggle kernels output mayaahmedd59/exp42-engagement-level3 -p FER_Module/exp42_engagement_level3/results
 ```
 
-4. Download `checkpoints/exp42_.../test_report.json`, `test_predictions.csv` and `train_log.json` into `results/` here. Expect roughly the same runtime as exp38.
+The notebook is private and uses the private dataset `daisee-frames-private` (frames + official DAiSEE labels).
+
+Manual alternative: upload `labels/` (built by `build_labels_exp42.py`) as a dataset, upload `src_exp42/`, and run `make_balanced_csv_exp42.py`, `train_exp42.py` and `evaluate_exp42.py` in that order.
+
+The results (`test_report.json`, `test_predictions.csv`, `train_log.json`) go into `results/` here. Expect roughly the same runtime as exp38.
