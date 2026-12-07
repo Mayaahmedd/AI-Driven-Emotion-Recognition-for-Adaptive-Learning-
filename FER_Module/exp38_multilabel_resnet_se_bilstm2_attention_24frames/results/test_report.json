@@ -1,0 +1,76 @@
+{
+  "model": "Exp38 Multilabel ResNet50 + SE + 2-layer BiLSTM + Attention + 24 Frames",
+  "thresholds": {
+    "Boredom": 0.30000000000000004,
+    "Engagement": 0.1,
+    "Confusion": 0.6000000000000002,
+    "Frustration": 0.6000000000000002
+  },
+  "exact_match_accuracy": 0.3419282511210762,
+  "per_label_accuracy": {
+    "Boredom": 0.4624439461883408,
+    "Engagement": 0.9506726457399103,
+    "Confusion": 0.8021300448430493,
+    "Frustration": 0.9114349775784754
+  },
+  "macro_f1": 0.45281864288951584,
+  "micro_f1": 0.723758865248227,
+  "samples_f1": 0.7464365791159513,
+  "weighted_f1": 0.7980635782571326,
+  "classification_report": {
+    "Boredom": {
+      "precision": 0.239247311827957,
+      "recall": 0.7082228116710876,
+      "f1-score": 0.3576691225720027,
+      "support": 377.0
+    },
+    "Engagement": {
+      "precision": 0.9506726457399103,
+      "recall": 1.0,
+      "f1-score": 0.9747126436781609,
+      "support": 1696.0
+    },
+    "Confusion": {
+      "precision": 0.17114093959731544,
+      "recall": 0.3248407643312102,
+      "f1-score": 0.22417582417582418,
+      "support": 157.0
+    },
+    "Frustration": {
+      "precision": 0.20454545454545456,
+      "recall": 0.3375,
+      "f1-score": 0.25471698113207547,
+      "support": 80.0
+    },
+    "micro avg": {
+      "precision": 0.6129129129129129,
+      "recall": 0.8835497835497835,
+      "f1-score": 0.723758865248227,
+      "support": 2310.0
+    },
+    "macro avg": {
+      "precision": 0.39140158792765933,
+      "recall": 0.5926408940005744,
+      "f1-score": 0.45281864288951584,
+      "support": 2310.0
+    },
+    "weighted avg": {
+      "precision": 0.7557445054607976,
+      "recall": 0.8835497835497835,
+      "f1-score": 0.7980635782571326,
+      "support": 2310.0
+    },
+    "samples avg": {
+      "precision": 0.695767937219731,
+      "recall": 0.9134902840059791,
+      "f1-score": 0.7464365791159513,
+      "support": 2310.0
+    }
+  },
+  "label_cols": [
+    "Boredom",
+    "Engagement",
+    "Confusion",
+    "Frustration"
+  ]
+}

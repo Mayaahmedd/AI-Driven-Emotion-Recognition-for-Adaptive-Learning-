@@ -1,0 +1,205 @@
+=== Final Thesis Configuration Comparison (run) ===
+
+--- A: Most Stable Thesis System ---
+  A_stable_canonical seed=42: lg=0.636 succ=0.322 adapt=0.582 entropy=1.425 dom=0.36 (28s)
+  A_stable_canonical seed=7: lg=0.644 succ=0.302 adapt=0.634 entropy=1.267 dom=0.41 (28s)
+  A_stable_canonical seed=13: lg=0.634 succ=0.312 adapt=0.620 entropy=1.360 dom=0.49 (27s)
+  A_stable_canonical seed=21: lg=0.546 succ=0.150 adapt=0.585 entropy=1.309 dom=0.47 (28s)
+  A_stable_canonical seed=99: lg=0.628 succ=0.300 adapt=0.769 entropy=1.276 dom=0.47 (29s)
+  A_stable_canonical seed=314: lg=0.661 succ=0.382 adapt=0.699 entropy=1.268 dom=0.46 (29s)
+  A_stable_canonical seed=555: lg=0.623 succ=0.238 adapt=0.481 entropy=1.334 dom=0.38 (29s)
+  A_stable_canonical seed=777: lg=0.645 succ=0.314 adapt=0.760 entropy=1.195 dom=0.47 (28s)
+  A_stable_canonical seed=888: lg=0.524 succ=0.112 adapt=0.568 entropy=1.295 dom=0.50 (28s)
+  A_stable_canonical seed=999: lg=0.661 succ=0.366 adapt=0.713 entropy=1.269 dom=0.50 (28s)
+
+--- B: Best Realistic Thesis System ---
+  B_realistic_mixed seed=42: lg=0.455 succ=0.120 adapt=0.504 entropy=1.086 dom=0.50 (29s)
+  B_realistic_mixed seed=7: lg=0.567 succ=0.344 adapt=0.744 entropy=1.211 dom=0.50 (29s)
+  B_realistic_mixed seed=13: lg=0.586 succ=0.388 adapt=0.707 entropy=1.342 dom=0.47 (28s)
+  B_realistic_mixed seed=21: lg=0.483 succ=0.166 adapt=0.409 entropy=1.636 dom=0.32 (29s)
+  B_realistic_mixed seed=99: lg=0.473 succ=0.198 adapt=0.615 entropy=1.518 dom=0.43 (29s)
+  B_realistic_mixed seed=314: lg=0.602 succ=0.436 adapt=0.800 entropy=1.251 dom=0.44 (28s)
+  B_realistic_mixed seed=555: lg=0.623 succ=0.410 adapt=0.833 entropy=1.150 dom=0.47 (29s)
+  B_realistic_mixed seed=777: lg=0.442 succ=0.108 adapt=0.504 entropy=1.141 dom=0.50 (28s)
+  B_realistic_mixed seed=888: lg=0.548 succ=0.310 adapt=0.629 entropy=1.445 dom=0.46 (28s)
+  B_realistic_mixed seed=999: lg=0.547 succ=0.304 adapt=0.555 entropy=1.456 dom=0.37 (28s)
+
+=== Final Thesis Configuration Comparison (analyze) ===
+
+========================================================================
+WINNER FINAL THESIS CONFIGURATION
+========================================================================
+
+  A: Most Stable Thesis System (A_stable_canonical)
+  Report Configuration A as the stability-optimized system with explicit generalization caveats; use mixed-population evaluation as a robustness appendix. Canonical training improves seed stability but shows measurable mixed-population drop.
+
+--- Performance Comparison ---
+  A learning_gain: 0.6202 (CI [0.591, 0.649])
+  B learning_gain: 0.5325 (CI [0.492, 0.573])
+  A success_rate: 0.2798  |  B: 0.2784
+  A adaptation_accuracy: 0.6411  |  B: 0.6302
+
+--- Stability Comparison ---
+  A std=0.0470, CV=0.0757, range=0.1377 (best seed 314, worst 888)
+  B std=0.0646, CV=0.1213, range=0.1808 (best seed 555, worst 777)
+
+--- Diversity Comparison ---
+  A entropy=1.2998, dominant=0.4497, top2=0.7195, actions>1%=4.9
+  B entropy=1.3238, dominant=0.4456, top2=0.7168, actions>1%=5.3
+
+--- Generalization Comparison ---
+  A (trained canonical): canonical LG=0.6202, mixed LG=0.5702, gap=0.0500
+  B (trained mixed): canonical LG=0.5817, mixed LG=0.5325, gap=0.0000
+
+--- Statistical Significance (A vs B) ---
+  learning_gain: delta=+0.0877, d=1.553, p_holm=0.0091 (significant=yes)
+  success_rate: delta=+0.0014, d=0.013, p_holm=1.0000 (significant=no)
+  adaptation_accuracy: delta=+0.0110, d=0.093, p_holm=1.0000 (significant=no)
+
+--- Final Thesis Recommendation ---
+  Composite rank winner: A: Most Stable Thesis System
+  Highest learning gain: A_stable_canonical
+  Lowest variance: A_stable_canonical
+  Canonical overfitting (A): True
+========================================================================
+=== Final Thesis Algorithm Comparison (run) ===
+Configurations: ['A_stable_canonical', 'B_realistic_mixed']
+Gain ratio: 10:1 | Reward: Balanced-2
+
+=== A: Most Stable Thesis System (A_stable_canonical) ===
+  DQN seed=42: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s42/dqn_20000_steps.zip
+    lg=0.636 succ=0.322 adapt=0.581
+  DQN seed=7: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s7/dqn_10000_steps.zip
+    lg=0.644 succ=0.302 adapt=0.634
+  DQN seed=13: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s13/dqn_10000_steps.zip
+    lg=0.634 succ=0.312 adapt=0.620
+  DQN seed=21: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s21/dqn_50000_steps.zip
+    lg=0.546 succ=0.150 adapt=0.585
+  DQN seed=99: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s99/dqn_30000_steps.zip
+    lg=0.628 succ=0.300 adapt=0.769
+  DQN seed=314: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s314/dqn_10000_steps.zip
+    lg=0.661 succ=0.382 adapt=0.699
+  DQN seed=555: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s555/dqn_50000_steps.zip
+    lg=0.623 succ=0.238 adapt=0.480
+  DQN seed=777: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s777/dqn_20000_steps.zip
+    lg=0.645 succ=0.314 adapt=0.760
+  DQN seed=888: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s888/dqn_30000_steps.zip
+    lg=0.524 succ=0.112 adapt=0.568
+  DQN seed=999: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_A_stable_canonical_s999/dqn_20000_steps.zip
+    lg=0.661 succ=0.366 adapt=0.712
+
+--- Rule ---
+  Rule seed=42: lg=0.488 succ=0.096 adapt=0.369
+  Rule seed=7: lg=0.491 succ=0.098 adapt=0.368
+  Rule seed=13: lg=0.495 succ=0.096 adapt=0.368
+  Rule seed=21: lg=0.498 succ=0.120 adapt=0.372
+  Rule seed=99: lg=0.496 succ=0.098 adapt=0.366
+  Rule seed=314: lg=0.484 succ=0.084 adapt=0.363
+  Rule seed=555: lg=0.490 succ=0.092 adapt=0.366
+  Rule seed=777: lg=0.485 succ=0.086 adapt=0.368
+  Rule seed=888: lg=0.493 succ=0.086 adapt=0.370
+  Rule seed=999: lg=0.493 succ=0.100 adapt=0.370
+
+--- Random ---
+  Random seed=42: lg=0.438 succ=0.056 adapt=0.288
+  Random seed=7: lg=0.438 succ=0.066 adapt=0.283
+  Random seed=13: lg=0.450 succ=0.068 adapt=0.289
+  Random seed=21: lg=0.446 succ=0.086 adapt=0.285
+  Random seed=99: lg=0.448 succ=0.064 adapt=0.287
+  Random seed=314: lg=0.442 succ=0.050 adapt=0.290
+  Random seed=555: lg=0.448 succ=0.060 adapt=0.288
+  Random seed=777: lg=0.436 succ=0.058 adapt=0.291
+  Random seed=888: lg=0.447 succ=0.062 adapt=0.288
+  Random seed=999: lg=0.441 succ=0.048 adapt=0.287
+
+=== B: Best Realistic Thesis System (B_realistic_mixed) ===
+  DQN seed=42: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s42/dqn_40000_steps.zip
+    lg=0.455 succ=0.120 adapt=0.504
+  DQN seed=7: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s7/dqn_30000_steps.zip
+    lg=0.567 succ=0.344 adapt=0.743
+  DQN seed=13: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s13/dqn_10000_steps.zip
+    lg=0.586 succ=0.388 adapt=0.706
+  DQN seed=21: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s21/dqn_10000_steps.zip
+    lg=0.483 succ=0.166 adapt=0.409
+  DQN seed=99: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s99/dqn_30000_steps.zip
+    lg=0.473 succ=0.198 adapt=0.614
+  DQN seed=314: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s314/dqn_10000_steps.zip
+    lg=0.602 succ=0.436 adapt=0.798
+  DQN seed=555: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s555/dqn_10000_steps.zip
+    lg=0.623 succ=0.410 adapt=0.832
+  DQN seed=777: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s777/dqn_40000_steps.zip
+    lg=0.442 succ=0.108 adapt=0.504
+  DQN seed=888: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s888/dqn_10000_steps.zip
+    lg=0.548 succ=0.310 adapt=0.628
+  DQN seed=999: using checkpoint /Users/mayoy/Documents/GitHub/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-/RL_Module/models/final_thesis_B_realistic_mixed_s999/dqn_10000_steps.zip
+    lg=0.547 succ=0.304 adapt=0.555
+
+--- Rule ---
+  Rule seed=42: lg=0.463 succ=0.164 adapt=0.384
+  Rule seed=7: lg=0.461 succ=0.172 adapt=0.382
+  Rule seed=13: lg=0.462 succ=0.154 adapt=0.379
+  Rule seed=21: lg=0.486 succ=0.150 adapt=0.378
+  Rule seed=99: lg=0.451 succ=0.168 adapt=0.376
+  Rule seed=314: lg=0.464 succ=0.170 adapt=0.379
+  Rule seed=555: lg=0.446 succ=0.142 adapt=0.378
+  Rule seed=777: lg=0.449 succ=0.124 adapt=0.374
+  Rule seed=888: lg=0.462 succ=0.150 adapt=0.377
+  Rule seed=999: lg=0.455 succ=0.166 adapt=0.379
+
+--- Random ---
+  Random seed=42: lg=0.413 succ=0.088 adapt=0.289
+  Random seed=7: lg=0.412 succ=0.098 adapt=0.282
+  Random seed=13: lg=0.419 succ=0.112 adapt=0.289
+  Random seed=21: lg=0.432 succ=0.130 adapt=0.284
+  Random seed=99: lg=0.413 succ=0.108 adapt=0.288
+  Random seed=314: lg=0.422 succ=0.112 adapt=0.291
+  Random seed=555: lg=0.400 succ=0.088 adapt=0.287
+  Random seed=777: lg=0.404 succ=0.080 adapt=0.290
+  Random seed=888: lg=0.421 succ=0.088 adapt=0.287
+  Random seed=999: lg=0.410 succ=0.106 adapt=0.287
+
+=== Final Thesis Algorithm Comparison (analyze) ===
+
+========================================================================
+A: MOST STABLE THESIS SYSTEM: DQN vs RULE vs RANDOM
+========================================================================
+
+DQN: LG=0.6202 [0.591, 0.649], succ=0.280, adapt=0.641, reward=2.31
+
+Random: LG=0.4434 [0.440, 0.446], succ=0.062, adapt=0.288, reward=1.42
+
+Rule: LG=0.4914 [0.488, 0.494], succ=0.096, adapt=0.368, reward=1.88
+
+--- DQN vs baselines (Holm-corrected) ---
+  DQN_vs_Rule learning_gain: delta=+0.1288, d=3.859, p_holm=0.0001 (sig=yes)
+  DQN_vs_Rule success_rate: delta=+0.1842, d=2.944, p_holm=0.0005 (sig=yes)
+  DQN_vs_Rule adaptation_accuracy: delta=+0.2730, d=4.165, p_holm=0.0001 (sig=yes)
+  DQN_vs_Random learning_gain: delta=+0.1768, d=5.295, p_holm=0.0000 (sig=yes)
+  DQN_vs_Random success_rate: delta=+0.2180, d=3.482, p_holm=0.0002 (sig=yes)
+  DQN_vs_Random adaptation_accuracy: delta=+0.3531, d=5.388, p_holm=0.0000 (sig=yes)
+
+--- Conclusion ---
+  DQN outperforms both Rule and Random on mean learning gain.
+========================================================================
+
+========================================================================
+B: BEST REALISTIC THESIS SYSTEM: DQN vs RULE vs RANDOM
+========================================================================
+
+DQN: LG=0.5325 [0.492, 0.573], succ=0.278, adapt=0.629, reward=2.29
+
+Random: LG=0.4144 [0.409, 0.420], succ=0.101, adapt=0.288, reward=1.40
+
+Rule: LG=0.4598 [0.453, 0.467], succ=0.156, adapt=0.379, reward=1.94
+
+--- DQN vs baselines (Holm-corrected) ---
+  DQN_vs_Rule learning_gain: delta=+0.0727, d=1.568, p_holm=0.0122 (sig=yes)
+  DQN_vs_Rule success_rate: delta=+0.1224, d=1.411, p_holm=0.0122 (sig=yes)
+  DQN_vs_Rule adaptation_accuracy: delta=+0.2508, d=2.549, p_holm=0.0012 (sig=yes)
+  DQN_vs_Random learning_gain: delta=+0.1181, d=2.559, p_holm=0.0012 (sig=yes)
+  DQN_vs_Random success_rate: delta=+0.1774, d=2.045, p_holm=0.0037 (sig=yes)
+  DQN_vs_Random adaptation_accuracy: delta=+0.3417, d=3.474, p_holm=0.0002 (sig=yes)
+
+--- Conclusion ---
+  DQN outperforms both Rule and Random on mean learning gain.
+========================================================================

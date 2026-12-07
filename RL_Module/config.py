@@ -27,6 +27,9 @@ DEFAULT_SEED = 42  # DEFAULT: reproducible baseline
 TOTAL_TIMESTEPS = 50_000  # DEFAULT: full training budget per algorithm/seed
 TRAINING_TIMESTEPS = TOTAL_TIMESTEPS
 EVAL_EPISODES = 1_000  # DEFAULT: post-training evaluation episodes
+# Checkpoint-selection (validation) episodes use reset seeds offset by this amount so
+# they never coincide with the final evaluation episodes (reset seeds seed+1..seed+N).
+VAL_SEED_OFFSET = 1_000_000
 MAX_EPISODE_STEPS = 50  # DEFAULT: matches MDP horizon in spec
 N_STUDENTS = 10_000  # DEFAULT: synthetic population size
 POPULATION_SIZE = N_STUDENTS

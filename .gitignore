@@ -121,3 +121,29 @@ ScienceQA_DATA/val/8984/image.png
 RL_Module/logs/
 RL_Module/models/
 RL_Module/videos/
+
+# ---- Publication clean-up ----
+# Local virtual environments
+.venv311/
+# Third-party papers (copyrighted; keep locally, never publish)
+*.pdf
+01_Highlighted_Papers/
+02_Adaptation_Papers/
+03_DAiSEE_Papers/
+04_Education_Papers/
+05_Review_Papers/
+papers/
+extrapapers/
+extrapapers2.2/
+extra paper 2.3/
+extra papers 2.5/
+extra papers 2.6/
+maybe adaptation/
+yarab/
+# Old copies and backups
+RL_Module copy/
+backup_before_rerun/
+RL_Module/models/_pre_maskfix/
+# DAiSEE-derived labels (regenerate with build_labels_exp42.py; DAiSEE licence)
+FER_Module/exp42_engagement_level3/labels/
+!paper/src/*.pdf

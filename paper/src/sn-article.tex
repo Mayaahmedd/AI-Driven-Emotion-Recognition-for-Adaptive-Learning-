@@ -1,0 +1,832 @@
+\documentclass[referee,lineno,pdflatex,sn-vancouver-num]{sn-jnl}
+
+%%%% Standard packages (as shipped with the template)
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{proposition}[theorem]{Proposition}%
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+
+\begin{document}
+
+\title[Affect-Aware Adaptive Tutoring with FER and Deep Q-Learning]{AI-Driven Emotion Recognition for Adaptive Learning: A Closed-Loop Facial Expression Recognition and Deep Q-Network Tutoring Framework}
+
+\author*[1]{\fnm{Maya} \sur{Ahmed Abdelhafez Ali}}\email{maya.abdelhafez@student.guc.edu.eg}
+
+\author[1]{\fnm{Aya} \sur{Salama Abdelhady}}\email{aya.abd-elhady@guc.edu.eg}
+
+\affil*[1]{\orgdiv{Faculty of Media Engineering and Technology}, \orgname{German University in Cairo}, \orgaddress{\city{Cairo}, \country{Egypt}}}
+
+\abstract{Online learning environments cannot perceive or respond to a learner's emotional state in real time, unlike one-to-one human tutoring. This paper presents a closed-loop affect-aware tutoring framework that couples a multi-label facial expression recognition (FER) module with a deep Q-network (DQN) tutoring policy, operating from a single commodity webcam. The FER module combines a ResNet-50 backbone, a Squeeze-and-Excitation block, a two-layer bidirectional long short-term memory network and temporal attention pooling. Trained on the DAiSEE benchmark of 9,068 learner clips, it predicts boredom, engagement, confusion and frustration as four independent binary labels. Under a unified standardised pipeline applied to every competing architecture, it reaches a Macro F1 of 0.453 and a mean per-label accuracy of 78.2\%, the highest of seven configurations retrained identically. The DQN policy acts within a theory-grounded Markov decision process whose state combines scalar mastery with the four-dimensional affect vector, over an eight-action pedagogical space with admissibility masking. Trained across ten seeds against 10,000 heterogeneous synthetic learners, it attains a normalised learning gain of 0.533, a success rate of 0.278 and a mean episode reward of 2.287, exceeding an affect-keyed expert heuristic (gain 0.460, Cohen's $d = 1.57$) and a random baseline (gain 0.414, $d = 2.56$), with Holm-corrected $p < 0.05$ on every pairwise test. A shared FERAdapter interface lets one policy run on simulated or webcam affect without retraining. The reinforcement learning results are simulation-based; transfer to real learners requires a classroom study.}
+
+\keywords{Facial expression recognition, Adaptive intelligent tutoring, Deep Q-network, Academic affect, DAiSEE, Reinforcement learning, Affective computing}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}\label{sec:intro}
+
+Human tutors read emotion continuously. A furrowed brow during a derivation, a distant gaze midway through an explanation, or a brief smile after a difficult question each signal when to slow down, offer a hint, or shift explanatory strategy. Pekrun's Control-Value Theory (CVT) provides the theoretical substrate for this intuition: students' appraisals of control and task value modulate academic emotions such as boredom, confusion, frustration and engagement, which in turn alter attention, encoding and memory consolidation \cite{ref1}. D'Mello and Graesser show that exactly these four states recur most reliably in tutoring dialogues and shape learning outcomes \cite{ref2}.
+
+Digital learning environments, despite rapid growth following the COVID-19 pandemic \cite{ref3}, do not read the learner's face. Adaptive systems typically select the next item on the basis of correctness, hint use or response time alone \cite{ref4,ref5}, with affect either left unmodelled or delegated to post-hoc teacher dashboards \cite{ref6,ref7}. Facial Expression Recognition (FER) offers a practical perceptual channel for closing this gap: webcams are standard equipment in online learning, deep learning has substantially advanced accuracy on in-the-wild video \cite{ref8,ref9}, and the Dataset for Affective States in E-Environments (DAiSEE) provides a public benchmark built specifically for academic affective states \cite{ref10}.
+
+Two literatures have grown up on either side of this gap without meeting. Almost all FER-for-learning studies stop at classification. They produce an engagement index or a teacher-facing dashboard, but do not feed their output into a tutoring decision \cite{ref12,ref13}. Conversely, Reinforcement Learning (RL) based tutors that do attempt affect-aware adaptation rely on multimodal or physiological sensing \cite{ref14,ref15}, use hand-coded affect-to-action mappings rather than learned policies \cite{ref16,ref17}, or treat emotion as a labelled input rather than as the output of a validated perception module. A scoping review of 27 systems found facial expression to be the dominant sensing channel, yet noted that most systems recognise far more than they regulate \cite{ref6}. There is therefore a need for a complete pipeline in which a benchmark-validated multi-label academic FER model drives a learned pedagogical policy through a documented interface, evaluated under a reproducible protocol with explicit reward and transition specifications, so that affect perception is delivered as a control signal inside a closed loop rather than as a passive dashboard signal.
+
+This paper develops such a framework. Its objectives are:
+\begin{itemize}
+\item To train a multi-label academic FER model on DAiSEE that jointly predicts boredom, engagement, confusion and frustration as independent binary labels, evaluated under a unified standardised pipeline applied to all competing architectures.
+\item To formulate adaptive tutoring as a theory-grounded Markov Decision Process (MDP) whose state encodes the learner's cognitive-affective condition, with an eight-action pedagogical space, admissibility masking, and a multi-objective reward coupling normalised learning gain with affective regulation.
+\item To train a Deep Q-Network (DQN) tutoring policy against a heterogeneous synthetic learner population and compare it against a hand-crafted affect-aware expert and a uniform random baseline using effect sizes and Holm-corrected significance tests.
+\item To integrate the perception and decision layers through a documented FERAdapter interface that allows one trained policy to operate over either synthetic or real webcam affect without retraining.
+\end{itemize}
+
+The contributions that follow from these objectives are fourfold. First, the study reports, to our knowledge, the first cross-architecture comparison of the four-state multi-label DAiSEE task under a single standardised preprocessing and evaluation pipeline, which converts a body of mutually incomparable published numbers into a controlled comparison. Second, it specifies an MDP whose cognitive, affective and pedagogical components are each inherited from a named published source, with the mapping made explicit rather than implied. Third, it benchmarks a learned value-based tutoring policy against both a rule-based expert and a random controller across ten seeds with effect sizes and corrected significance tests. Fourth, it joins the two halves through an interface that supports both simulated and webcam-driven affect with no policy retraining, and reports honestly what that integration has and has not yet demonstrated.
+
+The remainder of the paper is organised as follows. Section~\ref{sec:related} reviews related work and identifies the research gap. Section~\ref{sec:method} specifies the perception model, the MDP and the DQN policy. Section~\ref{sec:setup} describes the standardised experimental protocol. Section~\ref{sec:results} reports and discusses the results. Section~\ref{sec:conclusion} concludes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related work}\label{sec:related}
+
+\subsection{Facial expression recognition in education}\label{subsec:rw-fer}
+
+Systematic reviews confirm that deep learning now dominates academic FER and that real-time deployment is becoming realistic \cite{ref8,ref18}. On DAiSEE, the dominant benchmark for academic affect, Gupta et al. established the original baselines using InceptionNet, C3D and a Long-term Recurrent Convolutional Network (LRCN) \cite{ref10}. Abedi and Khan improved four-class engagement accuracy to 63.9\% with a ResNet-18 plus Temporal Convolutional Network (TCN) hybrid \cite{ref9}. Mehta et al. reached 63.6\% with a three-dimensional DenseNet and non-local self-attention \cite{ref19}. Shiri et al. reported 62.11\% with an EfficientNetV2-L backbone coupled to recurrent heads \cite{ref43}, and Su et al. achieved 64.0\% by combining a part-and-sensitive attention network with a spatio-temporal transformer \cite{ref20}. Real-time and lightweight variants have also been proposed for classroom progress tracking \cite{ref44} and for personalised learning with transformer backbones \cite{ref45}.
+
+Two properties recur across this literature. Most work targets single-label engagement classification, so multi-label prediction of all four academic states is rare. And per-class Macro F1 is almost never reported, which matters because DAiSEE is severely imbalanced and overall accuracy can be achieved by collapsing onto the dominant class. Table~\ref{tab:priorfer} summarises the principal prior work on DAiSEE and states the relationship each source bears to the present study.
+
+\begin{table}[h]
+\caption{Prior FER work on DAiSEE and its relationship to the present study. Macro F1 across all four affective states cannot be inferred from the reported numbers of prior work, which use engagement-only or per-class top-1 accuracy}\label{tab:priorfer}
+\begin{tabular}{@{}p{2.0cm}p{2.3cm}p{2.0cm}p{1.35cm}p{1.05cm}p{2.3cm}@{}}
+\toprule
+Work & Backbone & Temporal / attention & Labels & Acc.\ (\%) & Relationship \\
+\midrule
+Gupta et al. \cite{ref10} & InceptionNet / C3D & LSTM (LRCN) & 4 states, separately & 57.9\textsuperscript{a} & Dataset paper, baseline \\
+Abedi and Khan \cite{ref9} & ResNet & TCN & Eng.\ only & 63.9 & Component borrowed \\
+Mehta et al. \cite{ref19} & 3D DenseNet & 3D self-attention & Eng.\textsuperscript{c} & 63.6 & Reproduced here \\
+Shiri et al. \cite{ref43} & EfficientNetV2-L & RNN & Eng.\ only & 62.11 & Backbone borrowed\textsuperscript{b} \\
+This study & ResNet-50 + SE & 2-BiLSTM + attention & 4-state ML & 78.2 & Proposed system \\
+\botrule
+\end{tabular}
+\footnotetext{ML, multi-label; Eng.\ only, single-label engagement classification; CNN, convolutional neural network; RNN, recurrent neural network; SE, Squeeze-and-Excitation; BiLSTM, bidirectional long short-term memory. Accuracy figures are as reported by each source under its own evaluation protocol and are therefore not directly comparable with one another or with this study.}
+\footnotetext{\textsuperscript{a}Engagement top-1 accuracy of the best model of Gupta et al. (LRCN); the source reports a separate accuracy for each affective state.}
+\footnotetext{\textsuperscript{b}Downsized to EfficientNetV2-S in the comparator retrained here.}
+\footnotetext{\textsuperscript{c}Accuracy for engagement; Mehta et al. also train a multi-label variant on all four states.}
+\end{table}
+
+\subsection{Reinforcement learning for adaptive tutoring}\label{subsec:rw-rl}
+
+Azoulay et al. compared reinforcement-learning, Bayesian, bandit and item-response-theory methods for adapting task difficulty with simulated students, and found that Bayesian methods outperformed most alternatives, while the item-response-theory method was best when students improve over time \cite{ref4}. Guzman and Cruz-Mercado trained a Proximal Policy Optimisation (PPO) agent against 10,000 synthetic learners and reported a normalised learning gain of 0.72 against 0.58 for a rule-based tutor in a live study with 90 human participants \cite{ref21}. Kong et al. coupled multimodal affect drawn from webcam, voice and physiological signals with a DQN-backed contextual bandit and measured roughly 15 percentage-point learning-gain improvements for mid-ability learners \cite{ref14}. Across these systems, emotion is either absent from the policy state or added as a hand-labelled input rather than as the output of a validated perception pipeline.
+
+\subsection{Emotion-aware adaptation}\label{subsec:rw-emotion}
+
+Woolf et al. showed that affect-aware tutoring with multi-sensor rigs reduces student frustration \cite{ref22}. P\'erez et al. used two Q-learning tables over a circumplex affect model and achieved a learning gain of 0.49 in simulation, but drew affect from a static corpus rather than from a live webcam \cite{ref17}. Megahed and Mohammed modelled an adaptive e-learning environment with facial expression and fuzzy logic, again with a hand-specified mapping from affect to action \cite{ref16}. None of the surveyed systems evaluates a FER perception layer on a public benchmark and connects it to a deep value-based policy through a documented interface.
+
+\subsection{Research gap}\label{subsec:rw-gap}
+
+Three gaps follow. First, DAiSEE results in the literature are mutually incomparable, because preprocessing pipelines, frame counts, balancing strategies, losses and metrics differ between papers and are frequently not reported in full; any observed gap between two published numbers may reflect data preparation rather than model design. Second, the MDP components of affect-aware tutors are rarely specified at a level that permits reproduction, and the provenance of reward weights and transition dynamics is seldom stated. Third, perception and decision are almost never joined: systems that recognise affect do not act on it, and systems that act on affect do not validate their perception. The present study addresses all three.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Methodology}\label{sec:method}
+
+\subsection{System overview}\label{subsec:overview}
+
+The proposed system is a two-stage closed-loop pipeline. The perception stage ingests a short webcam clip of the learner and emits a four-dimensional affective score vector over boredom, engagement, confusion and frustration. The decision stage consumes this vector together with the learner's scalar mastery to form a six-dimensional observation, and a DQN policy maps the observation to a discrete pedagogical action. The action updates the learner model, a scalar reward is returned, and the loop repeats. The overall workflow is shown in Fig.~\ref{fig:framework}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{Fig1}
+\caption{Closed-loop affect-aware tutoring framework. The perception zone maps a learner webcam clip to a four-label affect vector. The adaptive decision-making zone combines this vector with the learner's knowledge state to form the agent observation. The learning environment houses the synthetic student simulator and the reward signal that closes the reinforcement-learning loop}\label{fig:framework}
+\end{figure}
+
+\subsection{Dataset}\label{subsec:dataset}
+
+The FER module is trained and evaluated on DAiSEE \cite{ref10}, a publicly accessible collection of 9,068 ten-second webcam clips of 112 learners recorded under study-like conditions and annotated for boredom, engagement, confusion and frustration on a four-level ordinal intensity scale (0, 1, 2, 3), corresponding to absent, slight, moderate and very strong manifestations. The official labelled train, validation and test splits released by Gupta et al. are used throughout; they contain 5,358, 1,429 and 1,784 clips respectively (8,571 in total), and clips outside these splits are not used. The training split fits the model parameters, the validation split selects the best epoch and tunes the per-label decision thresholds, and the test split is held out and used only for the final reported metrics. The four affective categories occur at unequal frequencies; this imbalance is a natural property of the dataset and is carried into the splits without alteration.
+
+\subsection{Data preparation}\label{subsec:dataprep}
+
+\subsubsection{Ordinal-to-binary label mapping}\label{subsubsec:binary}
+
+The task is formulated as multi-label binary classification, since a single clip may be positive for several states at once. Each ordinal annotation is converted to a binary present/absent label using the rule of Malekshahi et al. \cite{ref23}, in which intensities 0 and 1 map to absent and intensities 2 and 3 map to present:
+\begin{equation}
+y_{\ell} =
+\begin{cases}
+0, & \text{if } \mathrm{intensity}_{\ell} \in \{0,1\},\\
+1, & \text{if } \mathrm{intensity}_{\ell} \in \{2,3\},
+\end{cases}
+\qquad \ell \in \{b, e, c, f\}.
+\label{eq:binary}
+\end{equation}
+Malekshahi et al. developed this threshold for the engagement label alone; here it is extended uniformly to all four academic affective states, so that each clip receives an independent binary label per state and the co-occurrence structure of academic affect is preserved.
+
+\subsubsection{Frame extraction and temporal sampling}\label{subsubsec:frames}
+
+Each clip is decoded offline at a fixed low frame rate into sixteen JPEG frames stored on disk. The model expects a temporal axis of length $T = 24$, so twenty-four evenly spaced indices over the interval $[0,15]$ are truncated to integers, which repeats some source frames. The length $T=24$ was selected empirically because it improved validation Macro F1 relative to $T=16$ despite those repetitions.
+
+\subsubsection{Spatial preprocessing}\label{subsubsec:spatial}
+
+Each frame is decoded with OpenCV, converted from BGR to RGB, resized to $224 \times 224$, scaled to the unit interval, and standardised with the ImageNet channel mean $(0.485, 0.456, 0.406)$ and standard deviation $(0.229, 0.224, 0.225)$ \cite{ref24}. The identical transform is applied at training, validation and test time.
+
+\subsubsection{Training-time augmentation}\label{subsubsec:augment}
+
+Frame-level augmentations are applied only during training. A horizontal flip is applied with probability 0.5; brightness and contrast are jittered with probability 0.5, sampling a contrast factor uniformly in $[0.85, 1.15]$ and a brightness shift uniformly in $[-15, +15]$ pixel values; a random rotation in $[-7^{\circ}, +7^{\circ}]$ is applied with probability 0.25 using reflective borders; a $3 \times 3$ Gaussian blur is applied with probability 0.15; and a random crop is applied with probability 0.25, sampling a crop ratio uniformly in $[0.90, 1.00]$ and resizing back to $224 \times 224$.
+
+\subsubsection{Dominant-group resampling}\label{subsubsec:resample}
+
+Before training, each clip is assigned to a single dominant affective group under the priority order frustration, confusion, boredom, engagement, with clips carrying no positive label assigned to a separate group. Clips in the engagement group are retained once, boredom twice, confusion three times and frustration four times. The duplicated training set is shuffled with a fixed seed. Resampling is applied at the data level only; the validation and test splits remain unchanged.
+
+\subsection{FER architecture}\label{subsec:ferarch}
+
+The FER model maps a clip tensor of shape $(B, T, C, H, W)$, where $B$ is the batch size, $T = 24$, $C = 3$ and $H = W = 224$, to four independent sigmoid scores through five blocks (Fig.~\ref{fig:ferarch}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{Fig2}
+\caption{End-to-end FER architecture for multi-label academic affect recognition. A learner video clip is sampled to 24 frames and preprocessed, per-frame spatial features are extracted with a ResNet-50 backbone and recalibrated by a Squeeze-and-Excitation channel-attention block, the temporal pattern is encoded by a two-layer bidirectional LSTM, the time steps are aggregated by a temporal attention pooling layer, and a multi-label classification head produces four independent sigmoid scores. Per-label thresholds tuned on the validation set turn these scores into the final binary affect labels}\label{fig:ferarch}
+\end{figure}
+
+\subsubsection{Spatial backbone}\label{subsubsec:backbone}
+
+The backbone is ResNet-50 \cite{ref24}, a fifty-layer Convolutional Neural Network (CNN) with residual connections, loaded with ImageNet weights and fine-tuned end-to-end. The classification head is removed, leaving the convolutional body and its global average pooling layer, which yields a 2,048-dimensional vector per frame. The $T$ frames of a clip pass through the backbone in a single batched call by reshaping the input to $(B \cdot T, C, H, W)$, and the features are reshaped back to $(B, T, 2048)$.
+
+\subsubsection{Squeeze-and-Excitation channel attention}\label{subsubsec:se}
+
+A Squeeze-and-Excitation (SE) block \cite{ref25} recalibrates the 2,048-channel feature vectors channel-wise using two fully connected layers with reduction ratio 16 and hidden size 128, producing per-channel sigmoid weights that are multiplied element-wise onto the features.
+
+\subsubsection{Temporal encoder}\label{subsubsec:bilstm}
+
+A two-layer Bidirectional Long Short-Term Memory (BiLSTM) network \cite{ref26} with hidden size 256 per direction and inter-layer dropout 0.5 processes the $(B, T, 2048)$ sequence and outputs $(B, T, 512)$ by concatenating forward and backward hidden states.
+
+\subsubsection{Temporal attention pooling}\label{subsubsec:attn}
+
+Temporal attention \cite{ref19,ref27} aggregates the recurrent outputs into a single clip-level vector:
+\begin{equation}
+\mathbf{z} = \sum_{t=1}^{T} \alpha_t \mathbf{h}_t,
+\qquad
+\alpha_t = \frac{\exp\!\left(\mathbf{w}^{\top} \tanh(W \mathbf{h}_t)\right)}{\sum_{j} \exp\!\left(\mathbf{w}^{\top} \tanh(W \mathbf{h}_j)\right)}.
+\label{eq:attention}
+\end{equation}
+
+\subsubsection{Multi-label classification head}\label{subsubsec:head}
+
+Two dropout-linear-ReLU blocks, with dropout 0.5 and hidden size 256, map the clip vector to four logits, followed by independent sigmoid activations. Per-label binary thresholds tuned on the validation set convert the sigmoid scores into binary predictions.
+
+\subsection{Adaptive tutoring as a Markov decision process}\label{subsec:mdp}
+
+The tutoring task is formalised as an MDP $\mathcal{M} = (\mathcal{S}, \mathcal{A}, P, R, \gamma)$ with discount factor $\gamma = 0.99$, following the factored intelligent-tutoring Partially Observable MDP (POMDP) of Wang \cite{ref28} and the partial-observability framing of Ramachandran et al. \cite{ref29}.
+
+\subsubsection{State space and cognitive model}\label{subsubsec:state}
+
+The latent learner state combines one cognitive component, four continuous affective dimensions and one categorical academic-emotion identifier:
+\begin{equation}
+\mathbf{s}_t = \left(k_t,\, e^{\mathrm{eng}}_t,\, f_t,\, c_t,\, b_t,\, \iota_t\right) \in [0,1]^5 \times \{0,1,2,3\},
+\label{eq:state}
+\end{equation}
+where $k_t$ is scalar mastery, $e^{\mathrm{eng}}_t$ engagement, $f_t$ frustration, $c_t$ confusion, $b_t$ boredom, and $\iota_t$ the academic-emotion identifier defined over the four-class taxonomy of Pekrun \cite{ref1}. A single scalar mastery variable governs cognitive evolution; no auxiliary skill vector or item-level knowledge component is modelled. A latent task difficulty $d_t \in [0,1]$ is maintained internally by the environment and withheld from the policy, in line with the partial-observability assumption of Ramachandran et al. \cite{ref29}. The observation emitted to the policy is therefore the projection of the state onto its visible channels:
+\begin{equation}
+\mathbf{o}_t = \left(k_t,\, e^{\mathrm{eng}}_t,\, f_t,\, c_t,\, b_t,\, \iota_t\right)^{\top}.
+\label{eq:obs}
+\end{equation}
+When the affective-persistence channel is enabled, the observation is extended with one further feature measuring how long frustration has been continuously active, computed from the number of consecutive active steps, normalised and clipped to $[0,1]$.
+
+The probability of a correct response on a task of difficulty $d$ by a learner of mastery $k$ follows the logistic item-response function of Guzman and Cruz-Mercado \cite{ref21}:
+\begin{equation}
+\Pr(\text{correct} \mid k, d) = \sigma\!\left(\beta (k - \alpha d)\right), \qquad \beta = 3.0, \ \alpha = 1.0.
+\label{eq:irt}
+\end{equation}
+Mastery evolves through a saturating update on the remaining headroom:
+\begin{equation}
+k_{t+1} = \mathrm{clip}_{[0,1]}\!\left(k_t + g_t (1 - k_t) - \delta_t + \eta_t\right),
+\label{eq:mastery}
+\end{equation}
+where the learning gain $g_t = g_{\mathrm{base}}(a_t)\,\gamma_s\,\kappa(\text{correctness}_t)$ is the product of a base increment associated with action $a_t$, the learner's personality-level learning rate $\gamma_s$, and a multiplicative factor depending on response correctness. The forgetting term $\delta_t$ subtracts a small fraction of mastery when the response is incorrect or when engagement falls below 0.3, capturing the disengagement-driven decay reported in the academic-emotion literature \cite{ref1}. The noise term is $\eta_t \sim \mathcal{N}(0, 0.02^2)$.
+
+\subsubsection{Affective dynamics}\label{subsubsec:affect}
+
+Each continuous affective scalar $x \in \{e^{\mathrm{eng}}, f, c, b\}$ evolves through a first-order autoregressive model, reflecting the finding that academic emotions during tutoring are self-predictive over short intervals \cite{ref2,ref30}:
+\begin{equation}
+x_{t+1} = \mathrm{clip}_{[0,1]}\!\left(\lambda_x x_t + (1 - \lambda_x)\,\tau_x(a_t, m_t) + \varepsilon_t\right),
+\qquad \varepsilon_t \sim \mathcal{N}(0, 0.03^2),
+\label{eq:affect}
+\end{equation}
+with persistence coefficients $\lambda_f = 0.69$, $\lambda_e = 0.60$, $\lambda_c = 0.47$ and $\lambda_b = 0.36$. These values are simulator design parameters rather than empirical estimates; they encode the assumption that frustration is the most persistent state and boredom the least. The effective affective target $\tau_x$ depends jointly on the challenge-skill mismatch $m_t = d_t - k_{t+1}$ and on the chosen pedagogical intervention. When $m_t > 0.3$ the task is too hard and the frustration and confusion targets rise; when $m_t < -0.3$ the task is too easy and the boredom target rises; within the band $|m_t| \le 0.3$ the targets fall in the flow-zone regime of Csikszentmihalyi \cite{ref31}. The chosen action may then override selected target dimensions with action-specific values. These directional effects are modelling assumptions in the spirit of affect-aware tutoring practice \cite{ref22,ref32}: hints lower the confusion target, encouragement lowers the frustration target, and breaks raise the engagement target.
+
+\subsubsection{Emotion identifier and the two thresholding rules}\label{subsubsec:rules}
+
+Two mechanisms map the continuous affective scalars to the discrete identifier $\iota$, and they operate in separate inference paths. Rule A governs synthetic training: a priority rule assigns \emph{frustrated} when $f > 0.6$, \emph{confused} when $c > 0.5$, \emph{bored} when $b > 0.5$, and \emph{engaged} otherwise, with thresholds set as simulator design parameters (intensities above the scale midpoint, with a stricter cut-off for frustration). Rule B governs real FER deployment: the FER-predicted label is accepted only when the network confidence exceeds 0.5, and the prior identifier is retained otherwise. Rule B deliberately does not reuse the per-label thresholds of Section~\ref{subsubsec:threshold}: those thresholds maximise offline F1 and are therefore recall-oriented (as low as 0.10), which would make the identifier switch on noise during live interaction. Although both rules share the numerical value 0.5, Rule A thresholds affective intensities whereas Rule B thresholds classifier confidences. The two never coexist within a single inference path.
+
+\subsubsection{Synthetic learner population}\label{subsubsec:population}
+
+Training is performed against a fixed population of $N = 10{,}000$ synthetic learners, the population size used by Guzman and Cruz-Mercado \cite{ref21} for simulator pre-training. Each learner is parameterised by nine heterogeneity coefficients drawn independently from uniform distributions, governing learning rate, mismatch sensitivity, forgetting rate, patience, frustration tolerance, boredom sensitivity, engagement recovery, baseline confidence and persistence. For reporting purposes only, each learner is classified post hoc into one of four illustrative types (fast learner, slow learner, easily frustrated, patient); this classification has no effect on transition dynamics. At the start of each episode the initial state is sampled from learner-specific uniform ranges, the initial emotion identifier is set to \emph{engaged}, and the latent task difficulty is drawn uniformly and thereafter modified only by the two difficulty-adjusting interventions.
+
+\subsubsection{Transition and termination}\label{subsubsec:transition}
+
+The transition $P(\mathbf{s}_{t+1} \mid \mathbf{s}_t, a_t)$ is composed of four steps: response correctness from Eq.~(\ref{eq:irt}), the mastery update of Eq.~(\ref{eq:mastery}), the affective update of Eq.~(\ref{eq:affect}), and emotion classification under Rule A. The environment additionally tracks a persistent-frustration flag $\phi_t \in \{0,1\}$, which becomes active when frustration exceeds 0.7 for three consecutive steps and resets when it falls below 0.5. Episodes terminate on task completion ($k_{t+1} \ge 0.95$), on learner dropout ($\phi_t$ active for at least five consecutive steps), or on reaching the horizon of fifty interaction steps.
+
+\subsubsection{Action space and admissibility masking}\label{subsubsec:actions}
+
+Eight discrete pedagogical interventions form the action set:
+\begin{equation}
+\begin{split}
+\mathcal{A} = \{\,&\text{hint},\ \text{scaffolding},\ \text{encouragement},\ \text{simplify},\\
+&\text{harder},\ \text{break},\ \text{explanation},\ \text{no-action}\,\},
+\end{split}
+\label{eq:actions}
+\end{equation}
+similar to the intervention sets of affect-aware reinforcement-learning tutors \cite{ref32}. Each action induces an affect modulation vector $\tau(a_t) = (\tau_f, \tau_c, \tau_b, \tau_e)$ determining its directional influence on frustration, confusion, boredom and engagement; where an entry is context-dependent, its value is governed by the challenge-skill mismatch mechanism.
+
+Admissibility is enforced before action selection by a binary mask $\mathbf{m}_t \in \{0,1\}^{|\mathcal{A}|}$ computed from three safety constraints applied in priority order. A recency constraint suppresses recently executed interventions over a short cooldown horizon to prevent repetitive behaviour. The difficulty-increasing intervention is disabled when frustration exceeds its threshold or the learner is already classified as highly frustrated. Under persistent-frustration conditions, only supportive interventions remain admissible. A separate emotion-to-action compatibility mapping is defined solely for post-hoc evaluation of pedagogical alignment; it is not used during training or reward computation and does not influence policy learning. The cooldown lengths, the frustration threshold of the difficulty-increase constraint, the base learning increments $g_{\mathrm{base}}(a)$ and the action-specific affect targets $\tau_x(a)$ are listed in Table~\ref{tab:simconst}.
+
+\begin{table}[h]
+\caption{Pedagogical actions: base learning increment $g_{\mathrm{base}}(a)$, action-specific affect targets $\tau_x(a)$ and cooldown length (steps)}\label{tab:simconst}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
+\toprule
+Action & $g_{\mathrm{base}}$ & $\tau_f$ & $\tau_c$ & $\tau_b$ & $\tau_e$ & Cooldown \\
+\midrule
+Hint & 0.05 & 0.25 & 0.15 & m & 0.65 & 1 \\
+Scaffolding & 0.06 & 0.20 & 0.08 & m & 0.70 & 1 \\
+Encouragement & 0.00 & 0.15 & 0.25 & 0.15 & 0.75 & 3 \\
+Simplify & 0.05 & 0.20 & 0.20 & m & m & 2 \\
+Harder problem & 0.06 & m & m & 0.10 & 0.70 & 0 \\
+Break & 0.00 & 0.10 & m & m & 0.65 & 3 \\
+Explanation & 0.06 & m & 0.05 & m & 0.65 & 2 \\
+No-action & 0.00 & m & m & m & m & 0 \\
+\botrule
+\end{tabular*}
+\footnotetext{m, target set by the challenge-skill mismatch rule of Section~\ref{subsubsec:affect} rather than by the action. The difficulty-increasing action is masked when $f > 0.6$ or $\iota = $ \emph{frustrated}; under persistent frustration only hint, scaffolding, encouragement and break remain admissible.}
+\end{table}
+
+\subsubsection{Reward function}\label{subsubsec:reward}
+
+The reward is a multi-objective scalar combining cognitive gain with affective regulation, in the spirit of the multi-objective rewards of affect-aware tutors \cite{ref14,ref32}:
+\begin{equation}
+r_t = \mathrm{clip}_{[-1,1]}\!\left(w_k \Delta k_{\mathrm{norm}} + w_e e^{\mathrm{eng}}_{t+1} - w_f f_{t+1} - w_b b_{t+1} - w_c c_{t+1}\right),
+\label{eq:reward}
+\end{equation}
+where the cognitive term is the normalised learning gain of Hake \cite{ref33}, defined on the remaining mastery headroom:
+\begin{equation}
+\Delta k_{\mathrm{norm}} = \mathrm{clip}\!\left(\frac{k_{t+1} - k_t}{1 - k_t + \epsilon},\, -1,\, 1\right), \qquad \epsilon = 10^{-8}.
+\label{eq:gain}
+\end{equation}
+The active weights are $(w_k, w_e, w_f, w_b, w_c) = (0.35, 0.20, 0.15, 0.15, 0.15)$, selected by comparing five weight presets. Before clipping, two penalties are subtracted: $w_f$ when the persistent-frustration flag is active, and 0.02 when no-action is chosen while confusion or frustration exceeds 0.4. Clipping to $[-1,1]$ follows the value-stability prescription of Mnih et al. \cite{ref34}.
+
+\subsection{DQN architecture and training}\label{subsec:dqn}
+
+The Q-network follows Mnih et al. \cite{ref34} and is implemented with Stable-Baselines3 \cite{ref35}: a two-hidden-layer multilayer perceptron of width 64 with ReLU activations, mapping the observation of Eq.~(\ref{eq:obs}) to an action-value vector. The temporal-difference target and the Huber loss are
+\begin{align}
+y_t &= r_t + \gamma \max_{a'} Q^{-}(\mathbf{s}_{t+1}, a'; \theta^{-}), \qquad \gamma = 0.99, \label{eq:tdtarget}\\
+\mathcal{L}(\theta) &= \mathbb{E}_{\mathcal{B}}\!\left[\mathrm{smooth}_{L1}\!\left(y_t - Q(\mathbf{s}_t, a_t; \theta)\right)\right], \label{eq:huber}
+\end{align}
+computed over a replay buffer of capacity 100,000. The target network is hard-copied every 2,000 steps. Because Stable-Baselines3 DQN has no native action masking, the behaviour policy was extended so that the mask is applied at selection time: random actions (during warm-up and $\varepsilon$-exploration) are drawn only from admissible actions, and greedy actions maximise $Q$ over admissible actions only. The action stored in the replay buffer is therefore always the action executed. The bootstrap target in Eq.~(\ref{eq:tdtarget}) is not masked, because admissibility depends on the intervention-cooldown history, which is not part of the observation. Training runs for 50,000 interaction steps per seed with a linear $\varepsilon$-greedy schedule from 1.0 to 0.05 over the first 30\% of training. Checkpoints are saved every 10,000 steps, and the checkpoint with the highest mean learning gain on 100 validation episodes is retained; validation episodes use reset seeds disjoint from those of the evaluation episodes. At inference the trained policy operates over the admissible set under one of three decision regimes: greedy, residual $\varepsilon$-greedy with $\varepsilon = 0.05$, or temperature-scaled softmax.
+
+\subsection{Integrated architecture and the FERAdapter interface}\label{subsec:integration}
+
+The FER module and the DQN policy are joined through the FERAdapter interface (Fig.~\ref{fig:pipeline}). At each interaction window the FER module emits a four-channel affect vector; the adapter maps that vector onto the continuous affective channels of the observation and applies Rule B to derive the discrete emotion identifier used for action masking. The interface operates in simulator mode, using Rule A over the synthetic affective channel, and in real-FER mode, using Rule B over the webcam channel, with no policy retraining in either case.
+
+The operational dependency between the two layers is asymmetric. The decision layer cannot act without affect information, so a failure of the perception module collapses the system to a state-independent policy. The perception layer, in turn, has no mechanism for changing the learner's affect; without the decision layer it remains a diagnostic instrument. The two modules are therefore halves of one control loop; the action mask enforces its safety constraints on the perceived state, but it cannot correct a misperceived one.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{Fig3}
+\caption{Integrated FER-DQN pipeline. The perception layer converts a sampled video window to a four-channel affect vector; the FERAdapter assembles the reinforcement-learning state; the DQN policy emits a pedagogical action that updates the learner state at the next step}\label{fig:pipeline}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Experimental setup}\label{sec:setup}
+
+\subsection{Standardised evaluation pipeline and comparator architectures}\label{subsec:standard}
+
+Prior DAiSEE work evaluates models under inconsistent conditions, and several of the relevant choices are not reported explicitly in the source papers, so a direct numerical comparison between two published results is unreliable. To remove this confound, one standardised preprocessing and evaluation pipeline was designed and applied to every architecture reported here: 24-frame sampling, per-frame ImageNet normalisation, the official DAiSEE splits, and an identical metric suite. Every model was retrained from scratch under this pipeline, so that architectural and training differences, rather than preprocessing differences, explain the performance gaps reported in Section~\ref{sec:results}.
+
+Two formulations are evaluated and are not compared with each other as though they solved the same task. The single-label formulation predicts one dominant class per clip with a softmax head and a cross-entropy or focal cross-entropy loss. The multi-label formulation predicts four independent binary labels with a sigmoid head and a binary cross-entropy loss. The comparator set spans residual, lightweight, compound-scaled, transformer and three-dimensional convolutional backbone families, together with two classical baselines built on Histogram of Oriented Gradients (HOG) and Local Binary Patterns (LBP) features and on frozen ResNet-50 features, each classified by a radial-basis-function Support Vector Machine (SVM).
+
+\subsection{FER training configuration and metrics}\label{subsec:fertrain}
+
+\subsubsection{Loss and imbalance handling}\label{subsubsec:loss}
+
+The loss is per-label Binary Cross-Entropy (BCE) with logits, with the four labels treated as independent binary decisions and the per-label losses summed across the batch. Class imbalance is handled at three complementary levels. At the data level, the dominant-group resampling of Section~\ref{subsubsec:resample} increases how often minority categories are seen in each epoch. At the loss level, a per-label positive-class weight derived from the ratio of negative to positive training examples, and clipped to $[0.5, 6.0]$, raises the penalty for missed positives on minority labels while keeping gradients stable. At the decision level, a per-label threshold is calibrated on the validation set.
+
+\subsubsection{Optimisation}\label{subsubsec:optim}
+
+The optimiser is AdamW with learning rate $5 \times 10^{-5}$, weight decay $10^{-5}$ and batch size 4. Gradients are clipped at a maximum global norm of 5.0. A ReduceLROnPlateau scheduler monitors validation Macro F1 and halves the learning rate after two consecutive rounds without improvement. Training runs for up to twelve epochs with early stopping after four epochs without improvement in validation Macro F1, and the checkpoint with the highest validation Macro F1 is retained. The full configuration is given in Table~\ref{tab:ferhyper}.
+
+\begin{table}[h]
+\caption{FER training hyperparameters}\label{tab:ferhyper}
+\begin{tabular}{@{}p{4.6cm}p{7.4cm}@{}}
+\toprule
+Hyperparameter & Value \\
+\midrule
+Image size & $224 \times 224$ \\
+Frames per clip ($T$) & 24 \\
+Backbone & ResNet-50 (ImageNet pre-trained, fine-tuned) \\
+SE reduction ratio & 16 (hidden size 128) \\
+BiLSTM layers & 2 \\
+BiLSTM hidden size & 256 per direction \\
+Temporal attention hidden size & 128 \\
+Classifier hidden size & 256 \\
+Dropout & 0.5 \\
+Loss & BCE with logits, per-label pos\_weight clipped to $[0.5, 6.0]$ \\
+Optimiser & AdamW (lr $= 5\times10^{-5}$, weight decay $= 10^{-5}$) \\
+Gradient clipping & Global norm $\le 5.0$ \\
+Learning-rate scheduler & ReduceLROnPlateau on validation Macro F1 (factor 0.5, patience 2) \\
+Batch size & 4 \\
+Epochs & Up to 12, early stopping patience 4 \\
+Threshold grid & $0.10, 0.15, \ldots, 0.70$ per label, maximising per-label F1 \\
+Augmentation & Flip 0.5, brightness/contrast 0.5, rotation 0.25, blur 0.15, crop 0.25 \\
+Oversampling multipliers & Engagement $\times 1$, boredom $\times 2$, confusion $\times 3$, frustration $\times 4$ \\
+\botrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Per-label threshold tuning}\label{subsubsec:threshold}
+
+A single global threshold of 0.5 is not appropriate here, because DAiSEE is imbalanced and each affective state exhibits a different score distribution. After every training epoch the current model is applied to the full validation set, and for each label a grid of candidate thresholds from 0.10 to 0.70 in steps of 0.05 is evaluated. The threshold maximising validation F1 is selected. The four label-specific thresholds chosen at the best validation checkpoint are frozen and applied at test time.
+
+\subsubsection{Evaluation metrics}\label{subsubsec:fermetrics}
+
+Let TP, TN, FP and FN denote true positives, true negatives, false positives and false negatives for a given label. Per-label accuracy is $(\mathrm{TP} + \mathrm{TN})/(\mathrm{TP} + \mathrm{TN} + \mathrm{FP} + \mathrm{FN})$, precision is $\mathrm{TP}/(\mathrm{TP} + \mathrm{FP})$, recall is $\mathrm{TP}/(\mathrm{TP} + \mathrm{FN})$, and F1 is their harmonic mean. Macro F1 is the unweighted mean of the per-label F1 scores and is the primary metric throughout, because it is the only aggregate that does not allow the dominance of engagement to conceal poor minority-label performance. Micro F1 aggregates TP, FP and FN across labels before computing a single F1; Weighted F1 averages per-label F1 weighted by label support; and Samples F1 computes an F1 per clip over its true and predicted label sets and averages across clips. Because the dataset is heavily imbalanced, per-label accuracy is interpreted alongside F1 rather than in isolation.
+
+\subsection{Reinforcement learning experimental protocol}\label{subsec:rlprotocol}
+
+\subsubsection{Population configurations}\label{subsubsec:configs}
+
+Two training configurations are compared. Configuration A trains the policy against the canonical learner alone, a population in which all 10,000 learners share one fixed set of the nine heterogeneity coefficients, so only initial states and noise vary. Configuration B trains against the mixed heterogeneous population of 10,000 synthetic learners. Each policy is evaluated both in-population and under transfer to the other population, which separates in-distribution performance from generalisation.
+
+\subsubsection{Seeds, determinism and aggregation}\label{subsubsec:seeds}
+
+Two reproducibility mechanisms operate at different levels and are distinguished throughout. Between-seed variance estimation trains and evaluates each configuration across ten independent random seeds, each a fully independent run with its own network initialisation, population sample and episode-reset sequence. Reporting results over multiple independent seeds follows the recommendations of Henderson et al. \cite{ref46}, and Colas et al. \cite{ref47} discuss the statistical power of such seed-level comparisons. Per-seed means are aggregated into 95\% confidence intervals computed as the mean $\pm 1.96$ standard errors across seeds. Within-seed determinism fixes every stochastic component, namely weight initialisation, the population sampler, environment resets and replay-buffer sampling, to a deterministic offset derived from the seed index, so that re-running a seed under the same software configuration reproduces identical trajectories, metrics and checkpoints. Each trained policy is evaluated over 500 episodes per seed across all ten seeds. All baselines share the environment, synthetic population and seed schedule of the DQN policy, so cross-policy comparisons are made on identical learner populations and episode sequences.
+
+\subsubsection{Baselines}\label{subsubsec:baselines}
+
+Two non-learning policies bracket the space in which a learned policy must show improvement. The rule-based expert is an affect-keyed waterfall heuristic over the admissible action set \cite{ref22,ref37}, the canonical hand-crafted reference for affect-aware tutoring and the strongest available policy that does not rely on data. The random policy samples uniformly over the legal action mask \cite{ref38} and provides the distribution-free lower bound.
+
+\subsubsection{Outcome metrics}\label{subsubsec:rlmetrics}
+
+For each evaluation episode of horizon $T$, cumulative reward is $R = \sum_{t=0}^{T} r_t$, the standard policy-quality criterion in deep RL \cite{ref34} and the primary evaluation signal in RL-based educational agents \cite{ref14}. The primary outcome metric is the end-to-end normalised learning gain
+\begin{equation}
+\Delta k_{\mathrm{norm}}^{(0:T)} = \frac{k_T - k_0}{1 - k_0},
+\label{eq:endgain}
+\end{equation}
+which is the standard outcome measure in intelligent tutoring evaluation \cite{ref33,ref49}. Episode success is defined as the joint satisfaction of mastery attainment and regulated negative affect at the end of the episode:
+\begin{equation}
+S = \mathbb{1}\!\left[k_T > 0.8 \ \wedge\ f_T < 0.3 \ \wedge\ c_T < 0.4\right].
+\label{eq:success}
+\end{equation}
+Mastery thresholding as a completion criterion originates in knowledge-tracing tutoring \cite{ref50}; the additional affective condition reflects the finding that sustained negative affect is itself a barrier to successful learning \cite{ref2}. Pairwise comparisons between the DQN policy and each baseline use Welch's two-sample $t$-test on the ten per-seed means, with effect sizes reported as Cohen's $d$ (pooled standard deviation). $p$-values are Holm-corrected over the family of twelve tests (two configurations $\times$ two baselines $\times$ three metrics: learning gain, success rate and policy-emotion alignment). Two further quantities are reported as diagnostics rather than as performance scores: policy-emotion alignment, the proportion of steps at which the chosen action belongs to a predefined set of affect-appropriate actions for the current emotion (confused: hint, explanation, scaffolding; frustrated: break, simplify, encouragement; bored: encouragement, harder problem; engaged: harder problem, scaffolding), which measures agreement with that prescription rather than tutoring quality; and the Shannon entropy of the action distribution, a behavioural indicator of action diversity and policy-collapse risk.
+
+\subsection{Implementation details}\label{subsec:implementation}
+
+The FER module is implemented in Python with PyTorch and torchvision, with frame input/output through OpenCV and metrics computed with scikit-learn. Frame extraction and construction of the resampled training index are executed once offline. FER training and evaluation were run on a single NVIDIA Tesla T4 GPU. The RL module is built on the Gymnasium simulation interface \cite{ref48} and the Stable-Baselines3 reference DQN learner \cite{ref35}. Table~\ref{tab:dqnhyper} collects every DQN hyperparameter together with an explicit provenance, classifying each value as literature-derived, inherited as a Stable-Baselines3 default, fixed as an experimental setting, or selected by tuning for this study. Five learner hyperparameters (learning rate, mini-batch size, replay-buffer capacity, target-network update interval and exploration fraction) were selected in a preliminary grid study; the optimiser, loss, discount factor, gradient-step frequency and the two-layer \texttt{MlpPolicy} of width 64 are Stable-Baselines3 defaults. The reward weights and penalties are specific to this environment, and the training budget, episode horizon and evaluation episode count are experiment-level settings. The rule-based and random baselines have no tunable parameters.
+
+\begin{table}[h]
+\caption{DQN hyperparameters with explicit provenance}\label{tab:dqnhyper}
+\begin{tabular}{@{}p{4.3cm}p{4.6cm}p{3.1cm}@{}}
+\toprule
+Hyperparameter & Value & Provenance \\
+\midrule
+Algorithm & DQN & Literature \cite{ref34,ref35} \\
+Q-network architecture & Two hidden layers of width 64, ReLU & SB3 \texttt{MlpPolicy} default \cite{ref35} \\
+Optimiser & Adam & SB3 default \cite{ref35} \\
+Loss function & Smooth-L1 (Huber) & SB3 default \cite{ref35} \\
+Learning rate & $5 \times 10^{-4}$ & Tuned \\
+Mini-batch size & 64 & Tuned \\
+Replay-buffer capacity & 100,000 & Tuned \\
+Discount factor $\gamma$ & 0.99 & SB3 default \cite{ref35} \\
+Gradient-step frequency & One update per four steps & SB3 default \cite{ref35} \\
+Target-network update interval & 2,000 steps (hard copy) & Tuned \\
+Exploration fraction & First 30\% of training & Tuned \\
+Exploration $\varepsilon$ & Linear $1.0 \rightarrow 0.05$ & SB3 default \cite{ref35} \\
+Reward weights $(w_k, w_e, w_f, w_b, w_c)$ & $(0.35, 0.20, 0.15, 0.15, 0.15)$ & Tuned \\
+Persistent-frustration penalty & $w_f$ (0.15) & Tuned \\
+No-action struggle penalty & 0.02 & Tuned \\
+Training budget per seed & 50,000 interaction steps & Experimental setting \\
+Maximum steps per episode & 50 & Experimental setting \\
+Validation episodes per checkpoint & 100 & Experimental setting \\
+Evaluation episodes per seed & 500 & Experimental setting \\
+\botrule
+\end{tabular}
+\footnotetext{SB3, Stable-Baselines3. ``SB3 default'' marks values left at the documented default of \texttt{stable\_baselines3.dqn.DQN} (version 2.7). ``Tuned'' marks values selected for this study in preliminary experiments.}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Results and discussion}\label{sec:results}
+
+\subsection{Standardised evaluation and single-label collapse}\label{subsec:singlelabel}
+
+Single-label classification was evaluated first, to test whether one dominant label per clip can represent learner affect. Table~\ref{tab:single} reports each architecture retrained under the standardised pipeline.
+
+\begin{table}[h]
+\caption{Single-label results on the DAiSEE test split under the standardised pipeline}\label{tab:single}
+\begin{tabular}{@{}p{5.1cm}p{3.3cm}ccc@{}}
+\toprule
+Architecture & Loss / sampling & $T$ & Macro F1 & Accuracy \\
+\midrule
+ResNet50 + BiLSTM + temporal attention & Focal CE / balanced & 16 & 0.311 & 0.702 \\
+ResNet50 + 2-BiLSTM + temporal attention & Focal CE / balanced & 24 & 0.271 & 0.581 \\
+ShuffleNetV2 + BiLSTM + temporal attention & Focal CE / OS & 16 & 0.266 & 0.631 \\
+ShuffleNetV2 + SE + 2-BiLSTM + temporal attention & Focal CE / balanced & 24 & 0.269 & 0.651 \\
+HOG + LBP + SVM (handcrafted baseline) & RBF SVM / balanced weights & 8 & 0.214 & 0.750 \\
+ResNet50 features + SVM (frozen baseline) & RBF SVM / balanced weights & 16 & 0.229 & 0.759 \\
+\botrule
+\end{tabular}
+\footnotetext{CE, cross-entropy; RBF, radial basis function; balanced, class-balanced training set; OS, fixed-multiplier oversampling; $T$, frames per clip. Accuracy denotes single-label top-1 accuracy.}
+\end{table}
+
+The strongest single-label run reaches accuracy 0.702 and Macro F1 0.311, but its per-label F1 is 0.834 on engagement against only 0.126, 0.161 and 0.122 on boredom, confusion and frustration. Every single-label deep model reproduces this pattern, and the SVM baselines do so more extremely: they collapse to predicting engagement on almost every clip and score zero F1 on all three minority labels while still reaching accuracy 0.75. High accuracy on DAiSEE is therefore a marker of collapse onto the dominant class rather than of genuine recognition. The single-label head also cannot represent a learner who is simultaneously engaged and confused, a state the decision module must be able to consume. Both considerations motivate the multi-label formulation.
+
+\subsection{Multi-label FER performance}\label{subsec:multilabel}
+
+Table~\ref{tab:multi} reports all multi-label architectures retrained under the same pipeline. The proposed model achieves the highest Macro F1 (0.453) and the highest mean per-label accuracy (0.782) across all competing configurations.
+
+\begin{table}[h]
+\caption{Multi-label results on the DAiSEE test split under the standardised pipeline. Accuracy denotes mean per-label binary accuracy, and $T$ the number of frames per clip}\label{tab:multi}
+\begin{tabular}{@{}p{7.4cm}ccc@{}}
+\toprule
+Architecture & $T$ & Macro F1 & Accuracy \\
+\midrule
+ResNet50 + BiLSTM, weighted BCE & 16 & 0.408 & 0.764 \\
+EfficientNetV2-S + BiLSTM & 16 & 0.379 & 0.728 \\
+EfficientNetV2-S + Transformer & 8 & 0.319 & 0.604 \\
+Vision Transformer variant & 16 & 0.280 & 0.751 \\
+ShuffleNetV2 + SE + 2-BiLSTM, tuned thresholds & 24 & 0.445 & 0.740 \\
+3D DenseNet + 3D self-attention & 16 & 0.379 & 0.610 \\
+\textbf{Proposed: ResNet50 + SE + 2-BiLSTM + temp. attention} & \textbf{24} & \textbf{0.453} & \textbf{0.782} \\
+\botrule
+\end{tabular}
+\end{table}
+
+\subsection{Per-label performance and training behaviour}\label{subsec:perlabel}
+
+The proposed model was evaluated on the 1,784 DAiSEE test clips with the per-label thresholds saved at the validation checkpoint, namely 0.30 for boredom, 0.10 for engagement, 0.60 for confusion and 0.60 for frustration, all frozen at test time. Aggregate performance is Macro F1 0.453, Micro F1 0.724, Weighted F1 0.798, Samples F1 0.746 and overall label accuracy 0.782. Weighted, Samples and Micro F1 are dominated by engagement, the most frequent label; Macro F1 weights all four labels equally and falls below the others because boredom, confusion and frustration remain harder than engagement even under imbalance-aware training.
+
+Per-label results are given in Table~\ref{tab:perlabel} and plotted in Fig.~\ref{fig:perlabel}. Boredom shows a deliberate recall-over-precision trade-off appropriate to an adaptation system that must not miss disengagement. The label accuracies of 0.802 for confusion and 0.911 for frustration are inflated by dominant negative-class prevalence, since 91.2\% of test clips are not confused and 95.5\% are not frustrated; F1 is therefore the valid performance indicator for these minority states. Both nonetheless clear the relevant benchmark of non-zero recall, which the classical baselines did not.
+
+The engagement result is not evidence of discrimination. Engagement is positive on 1,696 of the 1,784 test clips, and the engagement head assigns every test clip a probability of at least 0.71, so it predicts the positive label for every clip (no true negatives). Its precision, recall, F1 and accuracy are therefore exactly those of a constant-positive classifier and measure label prevalence rather than recognition. The threshold-free ROC-AUC in Table~\ref{tab:perlabel} (0.669) shows that the engagement scores carry some ranking information, but at the binarisation used here this does not translate into usable decisions. The cause lies largely in the label mapping: 95.1\% of test clips have engagement intensity 2 or 3, so the binary engagement task is almost degenerate on DAiSEE.
+
+This is why Macro F1 is the primary metric and Weighted, Micro and Samples F1 are reported but not relied upon: a constant engagement head inflates all three, whereas its contribution to a four-label Macro F1 is bounded at 0.244. Differences in Macro F1 between the configurations of Table~\ref{tab:multi} are therefore driven by boredom, confusion and frustration. No claim is made about engagement recognition at this binarisation. The ROC-AUC values of the three minority labels (0.570 to 0.634) are modest, which confirms that boredom, confusion and frustration remain difficult to recognise from facial video on DAiSEE.
+
+\begin{table}[h]
+\caption{Per-label test performance of the proposed model on the 1,784 DAiSEE test clips at the frozen validation thresholds. ROC-AUC is threshold-free}\label{tab:perlabel}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccccc@{}}
+\toprule
+Label & Positive clips & Threshold & Precision & Recall & F1 & Accuracy & ROC-AUC \\
+\midrule
+Engagement\textsuperscript{a} & 1,696 & 0.10 & 0.951 & 1.000 & 0.975 & 0.951 & 0.669 \\
+Boredom & 377 & 0.30 & 0.239 & 0.708 & 0.358 & 0.462 & 0.570 \\
+Confusion & 157 & 0.60 & 0.171 & 0.325 & 0.224 & 0.802 & 0.611 \\
+Frustration & 80 & 0.60 & 0.205 & 0.338 & 0.255 & 0.911 & 0.634 \\
+\botrule
+\end{tabular*}
+\footnotetext{Aggregate metrics: Macro F1 0.453; Micro F1 0.724; Weighted F1 0.798; Samples F1 0.746; overall label accuracy 0.782.}
+\footnotetext{\textsuperscript{a}The engagement head predicts the positive label for every test clip; these values equal those of a constant-positive predictor and reflect label prevalence rather than discrimination (Section~\ref{subsec:perlabel}).}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{Fig4}
+\caption{Per-label precision, recall and F1 of the proposed model on the DAiSEE test split. The recall-over-precision trade-off on boredom, confusion and frustration is intentional for adaptation-oriented use}\label{fig:perlabel}
+\end{figure}
+
+Training loss decreases monotonically from 0.7605 at epoch 1 to 0.4938 at epoch 5, while validation Macro F1 peaks at epoch 1 at 0.5117 and remains between 0.4795 and 0.5000 thereafter (Fig.~\ref{fig:training}). Validation Micro F1 rises mildly from 0.6883 to 0.7348 and validation Weighted F1 stays flat around 0.76 across the run. Training loss continuing to fall after validation Macro F1 has stopped improving is the standard signature of mild overfitting reported by other CNN-plus-recurrent DAiSEE pipelines at small batch sizes. Early stopping therefore selects the epoch-1 checkpoint. This is consistent with the ImageNet-initialised backbone providing most of the usable representation early in fine-tuning \cite{ref9,ref19}, but it is equally consistent with limited learnable signal in the minority labels; longer schedules or a frozen-backbone warm-up were not explored and are left to future work.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{Fig5}
+\caption{Training loss and validation Macro F1 of the proposed model across epochs. The dashed vertical line marks the epoch-1 early-stopping checkpoint}\label{fig:training}
+\end{figure}
+
+\subsection{Imbalance-handling comparison}\label{subsec:ablation}
+
+Table~\ref{tab:ablation} traces the progression from naive to full imbalance handling across the multi-label runs. Because the rows do not all share one architecture, the table is a comparison of training regimes rather than a controlled ablation of the proposed model. Plain BCE without resampling collapses engagement. Weighted BCE recovers substantially. The combination of a WeightedRandomSampler (WRS) with weighted BCE is a significant negative result: the double correction over-corrects and collapses engagement F1 to zero, driving Macro F1 down to 0.153, below the naive baseline. No single intervention is sufficient, and all three levels of data, loss and threshold must be calibrated jointly. Per-label threshold tuning is the most cost-effective single intervention, since it requires no retraining and lifts two separate architectures to the two highest entries in the table.
+
+\begin{table}[h]
+\caption{Imbalance-handling regimes on the DAiSEE test split (Macro F1)}\label{tab:ablation}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcl@{}}
+\toprule
+Configuration & Macro F1 & Note \\
+\midrule
+Plain BCE (no resampling) & 0.251 & Engagement collapse \\
+Weighted BCE (wBCE) & 0.408 & --- \\
+WRS + wBCE (double correction) & 0.153 & Regression below baseline \\
+ShuffleNetV2 + SE + 2-BiLSTM, tuned thresholds & 0.445 & --- \\
+\textbf{Proposed: OS + wBCE + tuned thresholds} & \textbf{0.453} & \textbf{Proposed} \\
+\botrule
+\end{tabular*}
+\footnotetext{WRS, WeightedRandomSampler; wBCE, weighted binary cross-entropy; OS, fixed-multiplier oversampling of the training set (engagement $\times 1$, boredom $\times 2$, confusion $\times 3$, frustration $\times 4$).}
+\end{table}
+
+\subsection{DQN policy performance}\label{subsec:dqnresults}
+
+Table~\ref{tab:outcomes} consolidates the headline outcome metrics for learning gain (primary), mean reward and success rate, with 95\% confidence intervals across ten seeds. The DQN policy is the highest-scoring policy on every outcome metric and in both populations, and the rule and random baselines are clearly separated from each other. Pairwise effect sizes and Holm-corrected $p$-values on the learning-gain metric are given in Table~\ref{tab:effects}. All effect sizes lie between 1.57 and 5.30 and all corrected $p$-values fall below 0.05; the weakest comparison is DQN against the rule-based expert on Configuration B ($d = 1.57$, $p = 0.012$).
+
+\begin{table}[h]
+\caption{Outcome metrics for the DQN policy and the rule-based and random baselines on both configurations. Mean values with 95\% confidence intervals (mean $\pm 1.96$ standard errors) across ten seeds. Mean reward is the cumulative reward per evaluation episode}\label{tab:outcomes}
+\begin{tabular}{@{}llp{2.9cm}p{2.9cm}p{2.9cm}@{}}
+\toprule
+Config. & Policy & Learning gain & Mean reward & Success rate \\
+\midrule
+A & DQN & 0.620 [0.591, 0.649] & 2.310 [2.200, 2.420] & 0.280 [0.225, 0.334] \\
+A & Rule & 0.491 [0.488, 0.494] & 1.882 [1.874, 1.890] & 0.096 [0.089, 0.102] \\
+A & Random & 0.443 [0.440, 0.446] & 1.423 [1.408, 1.439] & 0.062 [0.055, 0.068] \\
+B & DQN & 0.533 [0.492, 0.573] & 2.287 [2.144, 2.431] & 0.278 [0.203, 0.354] \\
+B & Rule & 0.460 [0.453, 0.467] & 1.938 [1.921, 1.955] & 0.156 [0.147, 0.165] \\
+B & Random & 0.414 [0.409, 0.420] & 1.399 [1.370, 1.427] & 0.101 [0.092, 0.110] \\
+\botrule
+\end{tabular}
+\footnotetext{Config.\ A, canonical learner; Config.\ B, mixed heterogeneous population. Rule, affect-keyed rule-based expert heuristic.}
+\end{table}
+
+\begin{table}[h]
+\caption{Pairwise effect sizes and Holm-corrected $p$-values (Welch's $t$-test, ten seeds per policy) on the normalised learning gain}\label{tab:effects}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llcc@{}}
+\toprule
+Config. & Comparison & Cohen's $d$ & Holm-corrected $p$ \\
+\midrule
+A & DQN vs rule-based expert & 3.86 & $9.5 \times 10^{-5}$ \\
+A & DQN vs random & 5.30 & $9.0 \times 10^{-6}$ \\
+B & DQN vs rule-based expert & 1.57 & $1.2 \times 10^{-2}$ \\
+B & DQN vs random & 2.56 & $1.2 \times 10^{-3}$ \\
+\botrule
+\end{tabular*}
+\end{table}
+
+The training reward of the DQN policy crosses the rule-based expert level after roughly 8,000 steps and plateaus from about step 17,000 (Fig.~\ref{fig:reward}), so the 50,000-step budget leaves a wide margin after convergence. The rule-based expert improves on the random policy by virtue of its affect-keyed action choice, but remains reward-suboptimal because the waterfall ordering forces it to commit early to a single action class.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{Fig6}
+\caption{Training reward trajectory of the DQN policy on Configuration B, with the evaluation-time rewards of the rule-based and random baselines as horizontal references. The baselines do not undergo training; their lines are the average evaluation reward of fixed policies. Confidence band: 1.96 standard errors across ten seeds}\label{fig:reward}
+\end{figure}
+
+\subsection{Robustness and generalisation}\label{subsec:robustness}
+
+The per-seed distribution of normalised learning gain is shown in Fig.~\ref{fig:seeds}. Standard deviations across the ten seeds are 0.047 on Configuration A and 0.065 on Configuration B, giving coefficients of variation of 0.076 and 0.121 respectively. No seed produced a degenerate policy, no evaluation episode terminated through frustration-driven dropout, and the rolling-window training reward never collapsed in any run.
+
+Generalisation separates the two configurations. The canonical-trained policy reaches an in-population gain of 0.620 but transfers downward to 0.570 on the mixed population, a degradation of 0.050 present in every one of the ten seeds. The mixed-trained policy reaches 0.533 in-population and transfers upward to the canonical learner at 0.582, again in every seed. Canonical-only training therefore overfits the simulator personality, whereas mixed-population training trades a small amount of in-distribution gain for distributionally robust behaviour \cite{ref42}. Configuration B is the recommended deployment configuration.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{Fig7}
+\caption{Per-seed normalised learning gain for both configurations. Violin shapes show the empirical distribution; the inner box reports the median and interquartile range}\label{fig:seeds}
+\end{figure}
+
+\subsection{Affect-conditioned policy behaviour}\label{subsec:behaviour}
+
+In the Configuration B evaluation episodes the simulated learner is labelled \emph{engaged} on more than 99.8\% of steps, so affect-conditioned behaviour cannot be read from rollout counts alone. Fig.~\ref{fig:heatmap} therefore probes the ten trained policies on 2,000 observations per emotion identifier, sampled consistently with Rule A. The policies favour a harder problem (73\%) or encouragement (25\%) for bored states, encouragement (52\%) for frustrated states, and spread confused states over scaffolding (33\%), encouragement (22\%), explanation (18\%) and a harder problem (12\%). The response to confusion is therefore less specific than to boredom or frustration, and a harder problem is still chosen in some confused states. In the evaluation rollouts, scaffolding (44.6\%), harder problem (18.3\%) and explanation (17.1\%) are the most frequent actions, and no single action dominates. The pattern is consistent with the affect-aware tutoring prescription that scaffolding follows confusion and motivational support follows frustration \cite{ref22}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{Fig8}
+\caption{Policy probe of the ten Configuration-B DQN policies: share of greedy masked actions on 2,000 observations per emotion identifier sampled consistently with Rule A (cooldowns not modelled). Each row sums to one; entries below 0.05 are not printed}\label{fig:heatmap}
+\end{figure}
+
+\subsection{Positioning against prior RL-based tutoring systems}\label{subsec:positioning}
+
+Cross-study numerical comparison across RL-based intelligent tutoring systems is rarely meaningful, because studies differ in their simulators, reward functions, state and action spaces, learner and emotion models and evaluation protocols, so equally numbered results do not measure the same quantity. The comparison reported here is therefore qualitative and architectural. Table~\ref{tab:coverage} positions the proposed system against seven closely related designs on seven dimensions: DQN control, educational focus, synthetic student training, knowledge modelling, emotion modelling, RL-driven adaptation, and end-to-end FER-RL integration with a benchmark-validated perception layer. The proposed system is the only entry covering all seven.
+
+\begin{table}[h]
+\caption{Component coverage of prior reinforcement-learning intelligent tutoring systems on seven design dimensions. Y denotes that the component is present and central, N that it is absent, and P that it is partial or implicit}\label{tab:coverage}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccccc@{}}
+\toprule
+Study & DQN & ITS & Syn. & Know. & Emo. & RL & FER-RL & Cov. \\
+\midrule
+\cite{ref39} & Y & Y & N & Y & N & Y & N & 4/7 \\
+\cite{ref38} & N & Y & Y & Y & N & Y & N & 4/7 \\
+\cite{ref17} & N & Y & N & Y & Y & Y & N & 4/7 \\
+\cite{ref15} & N & Y & N & P & Y & Y & N & 3.5/7 \\
+\cite{ref14} & Y & Y & P & Y & Y & Y & N & 5.5/7 \\
+\cite{ref37} & Y & Y & Y & Y & P & Y & N & 5.5/7 \\
+\cite{ref21} & N & Y & Y & Y & N & Y & N & 4/7 \\
+\textbf{Proposed} & \textbf{Y} & \textbf{Y} & \textbf{Y} & \textbf{Y} & \textbf{Y} & \textbf{Y} & \textbf{Y} & \textbf{7/7} \\
+\botrule
+\end{tabular*}
+\footnotetext{ITS, educational/intelligent-tutoring focus; Syn., synthetic-student training; Know., knowledge modelling; Emo., emotion modelling; RL, reinforcement-learning-driven adaptation; FER-RL, end-to-end perception-decision integration; Cov., coverage. Coverage is scored as Y $= 1$, P $= 0.5$, N $= 0$. The matrix is to be read qualitatively; no numerical advantage is claimed against these entries, because their simulators and reward functions differ from one another and from the present study.}
+\end{table}
+
+Three patterns emerge. First, prior systems cluster into two largely disjoint groups: deep value-based controllers without an affective channel, and affect-aware models that integrate emotion information either without a deep value-based controller or without closed-loop RL adaptation. The present system sits at the intersection. Second, the most recent emotion-aware DQN systems extend value-based control with an affective input, but treat the affective signal as a labelled input rather than as the output of a perception layer evaluated on a public benchmark. Third, the contribution claimed here is the joint coverage of all seven dimensions rather than a numerical ranking on any single one.
+
+\subsection{Discussion}\label{subsec:discussion}
+
+The learned DQN policy improved normalised learning gain by 0.073 over the rule-based expert on Configuration B (Cohen's $d = 1.57$, a 15.8\% relative improvement) and by 0.118 over the random baseline ($d = 2.56$). The interpretation is that value-based control integrates cognitive and affective penalties into a multi-step return more effectively than a hand-crafted waterfall or uniform sampling can. The pattern is consistent with prior reports that affect-aware adaptive policies outperform static or rule-based tutoring when adaptation couples knowledge and affect \cite{ref14,ref17}.
+
+Generalisation comes from exposure to learner variability rather than from architectural depth. Configuration A loses gain on unseen learners in every seed, while Configuration B transfers upward to the canonical learner, at the price of a higher seed-to-seed variance, in line with the heterogeneous-learner adaptation literature \cite{ref41} and with the real-world RL framing of generalisation \cite{ref42}. On the perception side, applying a WeightedRandomSampler on top of weighted BCE causes a harmful double correction, and jointly calibrating data, loss and decision threshold is necessary. The unified standardised pipeline introduced here makes the architectures compared on the four-state multi-label DAiSEE task directly comparable.
+
+The reliability profile of the perception layer defines the operating condition under which the decision layer must function in deployment: a non-discriminative engagement output and minority-label F1 between 0.224 and 0.358. This is the principal practical constraint on the integrated system. The admissibility mask limits the damage of perception errors, because it enforces its safety constraints on whatever state is perceived, but it cannot correct a misperceived state.
+
+On ethics, policy learning was conducted entirely within a synthetic learner population, with no human-subject data used for policy optimisation. Any live classroom deployment will require institutional review board approval, informed consent from learners and guardians, and a dedicated safety evaluation phase, alongside educator oversight of the admissibility mask.
+
+\subsection{Limitations}\label{subsec:limitations}
+
+Three boundaries define the scope within which these claims hold. The decision-layer results were obtained inside a synthetic-learner simulation rather than a real classroom, so they establish what the policy achieves against modelled learners and not yet against human ones. The perception-layer results were measured on the DAiSEE benchmark rather than on live webcam streams, so they characterise the model under curated recording conditions rather than under the variability of real deployment. The two layers, although joined by a single adapter interface, were never run together as one loop on real affect, so the end-to-end system is validated component by component rather than as a whole.
+
+Further limitations are internal to the design. Under the binarisation used here the engagement head predicts the positive class for every test clip, so no claim is made about engagement recognition; and the per-label ROC-AUC values of 0.57 to 0.67 show that facial-video recognition of academic affect on DAiSEE remains weak. Confusion (F1 0.224) and frustration (F1 0.255) remain difficult on DAiSEE because of extreme class imbalance and visual ambiguity. The environment uses a single scalar mastery, which does not capture skill-level knowledge structure. And the policy reads a fixed-length state vector, so it cannot reason over long interaction histories, which makes slow-drifting states such as boredom comparatively hard for it to track.
+
+Several of these limitations follow from deliberate methodological choices. A controlled benchmark isolates the perception model from confounded preprocessing, and a theory-grounded simulator isolates the policy from the ethical and logistical cost of experimenting on students before the architecture is ready to meet them.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}\label{sec:conclusion}
+
+This study presented a closed-loop affect-aware intelligent tutoring framework in which facial expression recognition and reinforcement learning function as inseparable layers of one control architecture rather than as adjacent models. The FER module, trained on DAiSEE under a unified standardised multi-label protocol, achieves the highest Macro F1 (0.453) among six competing architectures retrained under the same protocol, with an overall label accuracy of 78.2\%. The DQN policy, trained across ten seeds against 10,000 heterogeneous synthetic learners, raises normalised learning gain by 0.073 over a hand-crafted affect-aware expert (Cohen's $d = 1.57$, Holm-corrected $p = 0.012$) and holds a consistent advantage on every outcome metric in both population configurations, with learning-gain effect sizes from 1.57 to 5.30. Mixed-population training transfers upward to the canonical learner, whereas the canonical-trained policy overfits and transfers downward.
+
+The results demonstrate, in simulation and in numbers, that benchmarked affect perception can be joined to theory-grounded decision-making within one reproducible architecture, with each half measured independently and the connection between them made explicit. For intelligent tutoring, this shows that the affective signal a good teacher reads by instinct can be instrumented, learned and acted on without sacrificing rigour. For affective computing, it shows that emotion recognition pays off not as a dashboard but as a control signal inside a closed loop.
+
+Four directions follow. First, a live classroom study with real webcam input is required to validate the system on human learners and to quantify the simulation-to-reality gap, since the policy was trained on simulator-derived affect with clean Gaussian noise and perfectly synchronous timing, whereas real perception produces different noise characteristics and delays. Such a study will require ethics approval, informed consent, on-device processing so that raw video need not be stored or shared, and safety rules kept under teacher control. Second, the perception layer struggles with confusion and frustration, the two rarest and visually most ambiguous labels; improving them would benefit from additional low-cost modalities such as gaze direction, head movement or speech prosody, or from a larger affective video corpus. Third, extending the state representation from a single scalar mastery to a multi-skill profile, such as one produced by Bayesian or deep knowledge tracing, would allow finer-grained pedagogical decisions, and extending the horizon from single sessions to multiple lessons would make slow-drifting states visible to the policy. Fourth, the FERAdapter design supports drop-in replacement of either module, enabling future work to swap in alternative FER backbones or alternative reinforcement learning algorithms, such as PPO or distributional Q-learning, without re-engineering the integration.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\backmatter
+
+\section*{Declarations}
+
+\bmhead{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\bmhead{Competing interests}
+The authors declare no competing interests.
+
+\bmhead{Ethics approval and consent to participate}
+This study did not involve the collection of any new human-subject data. All facial video data used in this work come from the publicly available DAiSEE dataset, which was collected and released by its original authors under their own institutional ethics approval and participant consent procedures, and was obtained under the dataset's licence agreement for academic research. No images of DAiSEE participants are reproduced in this article. Reinforcement learning policy optimisation was conducted entirely within a synthetic learner population, and no human-subject data were used for policy training. Any future live classroom deployment of the system will require separate institutional review board approval, together with informed consent from learners and their guardians.
+
+\bmhead{Consent for publication}
+Not applicable. This study does not contain any individual person's identifiable data in any form.
+
+\bmhead{Data availability}
+This study did not generate any new datasets. All experiments on facial expression recognition were performed on the publicly available DAiSEE dataset, introduced by Gupta et al.\ \cite{ref10} and obtainable from its official distribution page under the access terms set by its authors. The official DAiSEE training, validation and test splits were used without modification. The synthetic learner populations used for reinforcement learning training and evaluation are generated deterministically from the seeded sampler included in the code repository listed below, and can therefore be regenerated exactly rather than distributed.
+
+\bmhead{Code availability}
+All code required to reproduce the results reported in this article, including the facial expression recognition training and evaluation pipeline, the synthetic tutoring environment, the DQN training scripts and the FERAdapter interface, is publicly available at \url{https://github.com/Mayaahmedd/AI-Driven-Emotion-Recognition-for-Adaptive-Learning-}.
+
+\bmhead{Materials availability}
+Not applicable.
+
+\bmhead{Use of AI tools}
+Claude (Anthropic) was used to assist in drafting and editing the manuscript text and in reviewing the analysis code. The authors reviewed, verified and revised all content, results and references, and take full responsibility for the work.
+
+\bmhead{Author contributions}
+M.A.\ designed the study, implemented the facial expression recognition module, the synthetic tutoring environment and the DQN tutoring policy, carried out all experiments, analysed and interpreted the results, produced all figures and tables, and wrote the original draft. A.S.A.\ supervised the project throughout, guided the direction of the research, advised on the study design and on the methodological framing of the reinforcement learning formulation, gave continuing feedback and critical review of the analysis, and reviewed and edited the manuscript. Both authors read and approved the final manuscript.
+
+\begin{thebibliography}{50}
+
+\bibitem{ref1}
+Pekrun R. The control-value theory of achievement emotions: assumptions, corollaries, and implications for educational research and practice. Educ Psychol Rev. 2006;18(4):315--41. https://doi.org/10.1007/s10648-006-9029-9
+
+\bibitem{ref2}
+D'Mello S, Graesser A. Dynamics of affective states during complex learning. Learn Instr. 2012;22(2):145--57. https://doi.org/10.1016/j.learninstruc.2011.10.001
+
+\bibitem{ref3}
+Strielkowski W, Grebennikova V, Lisovskiy A, Rakhimova G, Vasileva T. AI-driven adaptive learning for sustainable educational transformation. Sustain Dev. 2025;33(2):1921--47. https://doi.org/10.1002/sd.3221
+
+\bibitem{ref4}
+Azoulay R, David E, Avigal M, Hutzler D. Adaptive task selection in automated educational software: a comparative study. In: Intelligent Systems and Learning Data Analytics in Online Education. Elsevier; 2021. p. 179--204. https://doi.org/10.1016/B978-0-12-823410-5.00008-5
+
+\bibitem{ref5}
+Fu Z. Integrating reinforcement learning with dynamic knowledge tracing for personalized learning path optimization. Sci Rep. 2025;15:40202. https://doi.org/10.1038/s41598-025-23900-4
+
+\bibitem{ref6}
+Fern\'andez-Herrero J. Evaluating recent advances in affective intelligent tutoring systems: a scoping review of educational impacts and future prospects. Educ Sci. 2024;14(8):839. https://doi.org/10.3390/educsci14080839
+
+\bibitem{ref7}
+Yuvaraj R, Mittal R, Prince AA, Huang JS. Affective computing for learning in education: a systematic review and bibliometric analysis. Educ Sci. 2025;15(1):65. https://doi.org/10.3390/educsci15010065
+
+\bibitem{ref8}
+Lek JXY, Teo J. Academic emotion classification using FER: a systematic review. Hum Behav Emerg Technol. 2023;2023:9790005. https://doi.org/10.1155/2023/9790005
+
+\bibitem{ref9}
+Abedi A, Khan SS. Improving state-of-the-art in detecting student engagement with ResNet and TCN hybrid network. In: Proceedings of the 18th Conference on Robots and Vision (CRV); 2021. p. 151--7. https://doi.org/10.1109/CRV52889.2021.00028
+
+\bibitem{ref10}
+Gupta A, D'Cunha A, Awasthi K, Balasubramanian V. DAiSEE: towards user engagement recognition in the wild. arXiv:1609.01885 [Preprint]. 2016. https://doi.org/10.48550/arXiv.1609.01885
+
+\bibitem{ref12}
+Komaravalli PR, Janet B. Detecting academic affective states of learners in online learning environments using deep transfer learning. Scalable Comput Pract Exp. 2023;24(4):957--70. https://doi.org/10.12694/scpe.v24i4.2470
+
+\bibitem{ref13}
+Aly M, Alotaibi NS. A comprehensive deep learning framework for real time emotion detection in online learning using hybrid models. Sci Rep. 2025;15:42012. https://doi.org/10.1038/s41598-025-26381-7
+
+\bibitem{ref14}
+Kong K, Isleem HF, Aluvalu R, Tejani GG, Metwally ASM. Real-time cognitive and emotional state tracking in intelligent tutoring systems for enhanced learning outcomes. J Big Data. 2025;12:266. https://doi.org/10.1186/s40537-025-01333-0
+
+\bibitem{ref15}
+Govea J, Navarro AM, S\'anchez-Viteri S, Villegas-Ch W. Implementation of deep reinforcement learning models for emotion detection and personalization of learning in hybrid educational environments. Front Artif Intell. 2024;7:1458230. https://doi.org/10.3389/frai.2024.1458230
+
+\bibitem{ref16}
+Megahed M, Mohammed A. Modeling adaptive e-learning environment using facial expressions and fuzzy logic. Expert Syst Appl. 2020;157:113460. https://doi.org/10.1016/j.eswa.2020.113460
+
+\bibitem{ref17}
+P\'erez J, Dapena E, Aguilar J. Emotions as implicit feedback for adapting difficulty in tutoring systems based on reinforcement learning. Educ Inf Technol. 2024;29(16):21015--43. https://doi.org/10.1007/s10639-024-12699-8
+
+\bibitem{ref18}
+Vistorte AOR, Deroncele-Acosta A, Mart\'in Ayala JL, Barrasa A, L\'opez-Granero C, Mart\'i-Gonz\'alez M. Integrating artificial intelligence to assess emotions in learning environments: a systematic literature review. Front Psychol. 2024;15:1387089. https://doi.org/10.3389/fpsyg.2024.1387089
+
+\bibitem{ref19}
+Mehta NK, Prasad SS, Saurav S, Saini R, Singh S. Three-dimensional DenseNet self-attention neural network for automatic detection of student's engagement. Appl Intell. 2022;52(12):13803--23. https://doi.org/10.1007/s10489-022-03200-4
+
+\bibitem{ref20}
+Su R, He L, Luo M. Leveraging part-and-sensitive attention network and transformer for learner engagement detection. Alex Eng J. 2024;107:198--204. https://doi.org/10.1016/j.aej.2024.06.074
+
+\bibitem{ref21}
+Guzman ST, Cruz-Mercado MCD. Developing an intelligent tutoring system for personalized skill development using reinforcement learning. Qubahan Techno J. 2025;4(1). https://doi.org/10.48161/qtj.v4n1a43
+
+\bibitem{ref22}
+Woolf B, Burleson W, Arroyo I, Dragon T, Cooper D, Picard R. Affect-aware tutors: recognising and responding to student affect. Int J Learn Technol. 2009;4(3/4):129--64. https://doi.org/10.1504/IJLT.2009.028804
+
+\bibitem{ref23}
+Malekshahi S, Kheyridoost JM, Fatemi O. A general model for detecting learner engagement: implementation and evaluation. arXiv:2405.04251 [Preprint]. 2024. https://doi.org/10.48550/arXiv.2405.04251
+
+\bibitem{ref24}
+He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. In: Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR); 2016. p. 770--8. https://doi.org/10.1109/CVPR.2016.90
+
+\bibitem{ref25}
+Hu J, Shen L, Sun G. Squeeze-and-excitation networks. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR); 2018. p. 7132--41. https://doi.org/10.1109/CVPR.2018.00745
+
+\bibitem{ref26}
+Hochreiter S, Schmidhuber J. Long short-term memory. Neural Comput. 1997;9(8):1735--80. https://doi.org/10.1162/neco.1997.9.8.1735
+
+\bibitem{ref27}
+Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, et al. Attention is all you need. In: Advances in Neural Information Processing Systems 30 (NeurIPS); 2017. p. 5998--6008.
+
+\bibitem{ref28}
+Wang Y, Ren F, Quan C. A new factored POMDP model framework for affective tutoring systems. IEEJ Trans Electr Electron Eng. 2018;13(11):1603--11. https://doi.org/10.1002/tee.22725
+
+\bibitem{ref29}
+Ramachandran A, Sebo SS, Scassellati B. Personalized robot tutoring using the assistive tutor POMDP (AT-POMDP). In: Proceedings of the AAAI Conference on Artificial Intelligence. 2019;33(1):8050--7. https://doi.org/10.1609/aaai.v33i01.33018050
+
+\bibitem{ref30}
+Henke A, Harley JM, Matin N, Cheval\`ere J, Hafner VV, Pinkwart N, et al. Multimodal perspectives on affective dynamics in an intelligent tutoring system. Learn Instr. 2026;103:102310. https://doi.org/10.1016/j.learninstruc.2025.102310
+
+\bibitem{ref31}
+Csikszentmihalyi M. Flow: the psychology of optimal experience. New York: Harper \& Row; 1990.
+
+\bibitem{ref32}
+Sudharsan NM, Yogesh G, Priyadharshini SP. Emotionally-aware intelligent tutoring through affective computing and reinforcement learning. In: Proceedings of the Global Conference on Sustainable Energy Systems, Smart Electronics and Intelligent Computing (GCSESEIC 2025). Adv Eng Res. 2026;297:429--42. https://doi.org/10.2991/978-94-6239-654-8_35
+
+\bibitem{ref33}
+Hake RR. Interactive-engagement versus traditional methods: a six-thousand-student survey of mechanics test data for introductory physics courses. Am J Phys. 1998;66(1):64--74. https://doi.org/10.1119/1.18809
+
+\bibitem{ref34}
+Mnih V, Kavukcuoglu K, Silver D, Rusu AA, Veness J, Bellemare MG, et al. Human-level control through deep reinforcement learning. Nature. 2015;518:529--33. https://doi.org/10.1038/nature14236
+
+\bibitem{ref35}
+Raffin A, Hill A, Gleave A, Kanervisto A, Ernestus M, Dormann N. Stable-Baselines3: reliable reinforcement learning implementations. J Mach Learn Res. 2021;22(268):1--8.
+
+\bibitem{ref37}
+Sayed WS, Noeman AM, Abdellatif A, Abdelrazek M, Badawy MG, Hamed A, et al. AI-based adaptive personalized content presentation and exercises navigation for an effective and engaging e-learning platform. Multimed Tools Appl. 2023;82(3):3303--33. https://doi.org/10.1007/s11042-022-13076-8
+
+\bibitem{ref38}
+Kubotani Y, Fukuhara Y, Morishima S. RLTutor: reinforcement learning based adaptive tutoring system by modeling virtual student with fewer interactions. arXiv:2108.00268 [Preprint]. 2021. https://doi.org/10.48550/arXiv.2108.00268
+
+\bibitem{ref39}
+Sanz Ausin M, Azizsoltani H, Barnes T, Chi M. Leveraging deep reinforcement learning for pedagogical policy induction in an intelligent tutoring system. In: Proceedings of the 12th International Conference on Educational Data Mining (EDM); 2019. p. 168--77.
+
+\bibitem{ref41}
+Zerkouk M, Mihoubi M, Chikhaoui B. A comprehensive review of AI-based intelligent tutoring systems: applications and challenges. arXiv:2507.18882 [Preprint]. 2025. https://doi.org/10.48550/arXiv.2507.18882
+
+\bibitem{ref42}
+Dulac-Arnold G, Levine N, Mankowitz DJ, Li J, Paduraru C, Gowal S, et al. Challenges of real-world reinforcement learning: definitions, benchmarks and analysis. Mach Learn. 2021;110(9):2419--68. https://doi.org/10.1007/s10994-021-05961-4
+
+\bibitem{ref43}
+Shiri FM, Ahmadi E, Rezaee M, Perumal T. Detection of student engagement in e-learning environments using EfficientNetV2-L together with RNN-based models. J Artif Intell. 2024;6(1):85--103. https://doi.org/10.32604/jai.2024.048911
+
+\bibitem{ref44}
+Aly M. Revolutionizing online education: advanced facial expression recognition for real-time student progress tracking via deep learning model. Multimed Tools Appl. 2025;84(13):12575--614. https://doi.org/10.1007/s11042-024-19392-5
+
+\bibitem{ref45}
+Tulsani V, Sahatiya P, Parmar J, Parmar S. Real-time facial emotion recognition for AI-enhanced personalized learning. J Inf Syst Eng Manag. 2025;10(40s):427--36. https://doi.org/10.52783/jisem.v10i40s.7313
+
+\bibitem{ref46}
+Henderson P, Islam R, Bachman P, Pineau J, Precup D, Meger D. Deep reinforcement learning that matters. In: Proceedings of the AAAI Conference on Artificial Intelligence. 2018;32(1):3207--14. https://doi.org/10.1609/aaai.v32i1.11694
+
+\bibitem{ref47}
+Colas C, Sigaud O, Oudeyer PY. How many random seeds? Statistical power analysis in deep reinforcement learning experiments. arXiv:1806.08295 [Preprint]. 2018. https://doi.org/10.48550/arXiv.1806.08295
+
+\bibitem{ref48}
+Towers M, Kwiatkowski A, Terry J, Balis JU, De Cola G, Deleu T, et al. Gymnasium: a standard interface for reinforcement learning environments. arXiv:2407.17032 [Preprint]. 2024. https://doi.org/10.48550/arXiv.2407.17032
+
+\bibitem{ref49}
+VanLehn K. The behavior of tutoring systems. Int J Artif Intell Educ. 2006;16(3):227--65.
+
+\bibitem{ref50}
+Corbett AT, Anderson JR. Knowledge tracing: modeling the acquisition of procedural knowledge. User Model User-adapt Interact. 1994;4(4):253--78. https://doi.org/10.1007/BF01099821
+
+\end{thebibliography}
+
+\end{document}

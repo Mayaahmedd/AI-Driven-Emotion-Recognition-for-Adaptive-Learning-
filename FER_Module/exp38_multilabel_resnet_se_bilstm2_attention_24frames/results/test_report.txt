@@ -1,0 +1,20 @@
+Exp38 Multilabel ResNet50 + SE + 2-layer BiLSTM + Attention + 24 Frames
+================================================================================
+Exact Match Accuracy: 0.341928
+Macro F1: 0.452819
+Micro F1: 0.723759
+Samples F1: 0.746437
+Weighted F1: 0.798064
+Thresholds: {'Boredom': 0.30000000000000004, 'Engagement': 0.1, 'Confusion': 0.6000000000000002, 'Frustration': 0.6000000000000002}
+
+              precision    recall  f1-score   support
+
+     Boredom       0.24      0.71      0.36       377
+  Engagement       0.95      1.00      0.97      1696
+   Confusion       0.17      0.32      0.22       157
+ Frustration       0.20      0.34      0.25        80
+
+   micro avg       0.61      0.88      0.72      2310
+   macro avg       0.39      0.59      0.45      2310
+weighted avg       0.76      0.88      0.80      2310
+ samples avg       0.70      0.91      0.75      2310
