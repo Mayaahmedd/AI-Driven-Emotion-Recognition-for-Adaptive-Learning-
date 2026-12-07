@@ -125,21 +125,9 @@ RL_Module/videos/
 # ---- Publication clean-up ----
 # Local virtual environments
 .venv311/
-# Third-party papers (copyrighted; keep locally, never publish)
+# Third-party papers (copyrighted; local only, never publish)
 *.pdf
-01_Highlighted_Papers/
-02_Adaptation_Papers/
-03_DAiSEE_Papers/
-04_Education_Papers/
-05_Review_Papers/
-papers/
-extrapapers/
-extrapapers2.2/
-extra paper 2.3/
-extra papers 2.5/
-extra papers 2.6/
-maybe adaptation/
-yarab/
+literature/
 # Old copies and backups
 RL_Module copy/
 backup_before_rerun/
