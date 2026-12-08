@@ -389,7 +389,7 @@ For each evaluation episode of horizon $T$, cumulative reward is $R = \sum_{t=0}
 \end{equation}
 which is the standard outcome measure in intelligent tutoring evaluation \cite{ref33,ref49}. Episode success is defined as the joint satisfaction of mastery attainment and regulated negative affect at the end of the episode:
 \begin{equation}
-S = \mathbb{1}\!\left[k_T > 0.8 \ \wedge\ f_T < 0.3 \ \wedge\ c_T < 0.4\right].
+S = \mathbf{1}\!\left[k_T > 0.8 \ \wedge\ f_T < 0.3 \ \wedge\ c_T < 0.4\right].
 \label{eq:success}
 \end{equation}
 Mastery thresholding as a completion criterion originates in knowledge-tracing tutoring \cite{ref50}; the additional affective condition reflects the finding that sustained negative affect is itself a barrier to successful learning \cite{ref2}. Pairwise comparisons between the DQN policy and each baseline use Welch's two-sample $t$-test on the ten per-seed means, with effect sizes reported as Cohen's $d$ (pooled standard deviation). $p$-values are Holm-corrected over the family of twelve tests (two configurations $\times$ two baselines $\times$ three metrics: learning gain, success rate and policy-emotion alignment). Two further quantities are reported as diagnostics rather than as performance scores: policy-emotion alignment, the proportion of steps at which the chosen action belongs to a predefined set of affect-appropriate actions for the current emotion (confused: hint, explanation, scaffolding; frustrated: break, simplify, encouragement; bored: encouragement, harder problem; engaged: harder problem, scaffolding), which measures agreement with that prescription rather than tutoring quality; and the Shannon entropy of the action distribution, a behavioural indicator of action diversity and policy-collapse risk.
@@ -689,145 +689,145 @@ M.A.\ designed the study, implemented the facial expression recognition module, 
 \begin{thebibliography}{50}
 
 \bibitem{ref1}
-Pekrun R. The control-value theory of achievement emotions: assumptions, corollaries, and implications for educational research and practice. Educ Psychol Rev. 2006;18(4):315--41. https://doi.org/10.1007/s10648-006-9029-9
+Pekrun R. The control-value theory of achievement emotions: assumptions, corollaries, and implications for educational research and practice. Educ Psychol Rev. 2006;18(4):315--41. \url{https://doi.org/10.1007/s10648-006-9029-9}
 
 \bibitem{ref2}
-D'Mello S, Graesser A. Dynamics of affective states during complex learning. Learn Instr. 2012;22(2):145--57. https://doi.org/10.1016/j.learninstruc.2011.10.001
+D'Mello S, Graesser A. Dynamics of affective states during complex learning. Learn Instr. 2012;22(2):145--57. \url{https://doi.org/10.1016/j.learninstruc.2011.10.001}
 
 \bibitem{ref3}
-Strielkowski W, Grebennikova V, Lisovskiy A, Rakhimova G, Vasileva T. AI-driven adaptive learning for sustainable educational transformation. Sustain Dev. 2025;33(2):1921--47. https://doi.org/10.1002/sd.3221
+Strielkowski W, Grebennikova V, Lisovskiy A, Rakhimova G, Vasileva T. AI-driven adaptive learning for sustainable educational transformation. Sustain Dev. 2025;33(2):1921--47. \url{https://doi.org/10.1002/sd.3221}
 
 \bibitem{ref4}
-Azoulay R, David E, Avigal M, Hutzler D. Adaptive task selection in automated educational software: a comparative study. In: Intelligent Systems and Learning Data Analytics in Online Education. Elsevier; 2021. p. 179--204. https://doi.org/10.1016/B978-0-12-823410-5.00008-5
+Azoulay R, David E, Avigal M, Hutzler D. Adaptive task selection in automated educational software: a comparative study. In: Intelligent Systems and Learning Data Analytics in Online Education. Elsevier; 2021. p. 179--204. \url{https://doi.org/10.1016/B978-0-12-823410-5.00008-5}
 
 \bibitem{ref5}
-Fu Z. Integrating reinforcement learning with dynamic knowledge tracing for personalized learning path optimization. Sci Rep. 2025;15:40202. https://doi.org/10.1038/s41598-025-23900-4
+Fu Z. Integrating reinforcement learning with dynamic knowledge tracing for personalized learning path optimization. Sci Rep. 2025;15:40202. \url{https://doi.org/10.1038/s41598-025-23900-4}
 
 \bibitem{ref6}
-Fern\'andez-Herrero J. Evaluating recent advances in affective intelligent tutoring systems: a scoping review of educational impacts and future prospects. Educ Sci. 2024;14(8):839. https://doi.org/10.3390/educsci14080839
+Fern\'andez-Herrero J. Evaluating recent advances in affective intelligent tutoring systems: a scoping review of educational impacts and future prospects. Educ Sci. 2024;14(8):839. \url{https://doi.org/10.3390/educsci14080839}
 
 \bibitem{ref7}
-Yuvaraj R, Mittal R, Prince AA, Huang JS. Affective computing for learning in education: a systematic review and bibliometric analysis. Educ Sci. 2025;15(1):65. https://doi.org/10.3390/educsci15010065
+Yuvaraj R, Mittal R, Prince AA, Huang JS. Affective computing for learning in education: a systematic review and bibliometric analysis. Educ Sci. 2025;15(1):65. \url{https://doi.org/10.3390/educsci15010065}
 
 \bibitem{ref8}
-Lek JXY, Teo J. Academic emotion classification using FER: a systematic review. Hum Behav Emerg Technol. 2023;2023:9790005. https://doi.org/10.1155/2023/9790005
+Lek JXY, Teo J. Academic emotion classification using FER: a systematic review. Hum Behav Emerg Technol. 2023;2023:9790005. \url{https://doi.org/10.1155/2023/9790005}
 
 \bibitem{ref9}
-Abedi A, Khan SS. Improving state-of-the-art in detecting student engagement with ResNet and TCN hybrid network. In: Proceedings of the 18th Conference on Robots and Vision (CRV); 2021. p. 151--7. https://doi.org/10.1109/CRV52889.2021.00028
+Abedi A, Khan SS. Improving state-of-the-art in detecting student engagement with ResNet and TCN hybrid network. In: Proceedings of the 18th Conference on Robots and Vision (CRV); 2021. p. 151--7. \url{https://doi.org/10.1109/CRV52889.2021.00028}
 
 \bibitem{ref10}
-Gupta A, D'Cunha A, Awasthi K, Balasubramanian V. DAiSEE: towards user engagement recognition in the wild. arXiv:1609.01885 [Preprint]. 2016. https://doi.org/10.48550/arXiv.1609.01885
+Gupta A, D'Cunha A, Awasthi K, Balasubramanian V. DAiSEE: towards user engagement recognition in the wild. arXiv:1609.01885 [Preprint]. 2016. \url{https://doi.org/10.48550/arXiv.1609.01885}
 
 \bibitem{ref12}
-Komaravalli PR, Janet B. Detecting academic affective states of learners in online learning environments using deep transfer learning. Scalable Comput Pract Exp. 2023;24(4):957--70. https://doi.org/10.12694/scpe.v24i4.2470
+Komaravalli PR, Janet B. Detecting academic affective states of learners in online learning environments using deep transfer learning. Scalable Comput Pract Exp. 2023;24(4):957--70. \url{https://doi.org/10.12694/scpe.v24i4.2470}
 
 \bibitem{ref13}
-Aly M, Alotaibi NS. A comprehensive deep learning framework for real time emotion detection in online learning using hybrid models. Sci Rep. 2025;15:42012. https://doi.org/10.1038/s41598-025-26381-7
+Aly M, Alotaibi NS. A comprehensive deep learning framework for real time emotion detection in online learning using hybrid models. Sci Rep. 2025;15:42012. \url{https://doi.org/10.1038/s41598-025-26381-7}
 
 \bibitem{ref14}
-Kong K, Isleem HF, Aluvalu R, Tejani GG, Metwally ASM. Real-time cognitive and emotional state tracking in intelligent tutoring systems for enhanced learning outcomes. J Big Data. 2025;12:266. https://doi.org/10.1186/s40537-025-01333-0
+Kong K, Isleem HF, Aluvalu R, Tejani GG, Metwally ASM. Real-time cognitive and emotional state tracking in intelligent tutoring systems for enhanced learning outcomes. J Big Data. 2025;12:266. \url{https://doi.org/10.1186/s40537-025-01333-0}
 
 \bibitem{ref15}
-Govea J, Navarro AM, S\'anchez-Viteri S, Villegas-Ch W. Implementation of deep reinforcement learning models for emotion detection and personalization of learning in hybrid educational environments. Front Artif Intell. 2024;7:1458230. https://doi.org/10.3389/frai.2024.1458230
+Govea J, Navarro AM, S\'anchez-Viteri S, Villegas-Ch W. Implementation of deep reinforcement learning models for emotion detection and personalization of learning in hybrid educational environments. Front Artif Intell. 2024;7:1458230. \url{https://doi.org/10.3389/frai.2024.1458230}
 
 \bibitem{ref16}
-Megahed M, Mohammed A. Modeling adaptive e-learning environment using facial expressions and fuzzy logic. Expert Syst Appl. 2020;157:113460. https://doi.org/10.1016/j.eswa.2020.113460
+Megahed M, Mohammed A. Modeling adaptive e-learning environment using facial expressions and fuzzy logic. Expert Syst Appl. 2020;157:113460. \url{https://doi.org/10.1016/j.eswa.2020.113460}
 
 \bibitem{ref17}
-P\'erez J, Dapena E, Aguilar J. Emotions as implicit feedback for adapting difficulty in tutoring systems based on reinforcement learning. Educ Inf Technol. 2024;29(16):21015--43. https://doi.org/10.1007/s10639-024-12699-8
+P\'erez J, Dapena E, Aguilar J. Emotions as implicit feedback for adapting difficulty in tutoring systems based on reinforcement learning. Educ Inf Technol. 2024;29(16):21015--43. \url{https://doi.org/10.1007/s10639-024-12699-8}
 
 \bibitem{ref18}
-Vistorte AOR, Deroncele-Acosta A, Mart\'in Ayala JL, Barrasa A, L\'opez-Granero C, Mart\'i-Gonz\'alez M. Integrating artificial intelligence to assess emotions in learning environments: a systematic literature review. Front Psychol. 2024;15:1387089. https://doi.org/10.3389/fpsyg.2024.1387089
+Vistorte AOR, Deroncele-Acosta A, Mart\'in Ayala JL, Barrasa A, L\'opez-Granero C, Mart\'i-Gonz\'alez M. Integrating artificial intelligence to assess emotions in learning environments: a systematic literature review. Front Psychol. 2024;15:1387089. \url{https://doi.org/10.3389/fpsyg.2024.1387089}
 
 \bibitem{ref19}
-Mehta NK, Prasad SS, Saurav S, Saini R, Singh S. Three-dimensional DenseNet self-attention neural network for automatic detection of student's engagement. Appl Intell. 2022;52(12):13803--23. https://doi.org/10.1007/s10489-022-03200-4
+Mehta NK, Prasad SS, Saurav S, Saini R, Singh S. Three-dimensional DenseNet self-attention neural network for automatic detection of student's engagement. Appl Intell. 2022;52(12):13803--23. \url{https://doi.org/10.1007/s10489-022-03200-4}
 
 \bibitem{ref20}
-Su R, He L, Luo M. Leveraging part-and-sensitive attention network and transformer for learner engagement detection. Alex Eng J. 2024;107:198--204. https://doi.org/10.1016/j.aej.2024.06.074
+Su R, He L, Luo M. Leveraging part-and-sensitive attention network and transformer for learner engagement detection. Alex Eng J. 2024;107:198--204. \url{https://doi.org/10.1016/j.aej.2024.06.074}
 
 \bibitem{ref21}
-Guzman ST, Cruz-Mercado MCD. Developing an intelligent tutoring system for personalized skill development using reinforcement learning. Qubahan Techno J. 2025;4(1). https://doi.org/10.48161/qtj.v4n1a43
+Guzman ST, Cruz-Mercado MCD. Developing an intelligent tutoring system for personalized skill development using reinforcement learning. Qubahan Techno J. 2025;4(1). \url{https://doi.org/10.48161/qtj.v4n1a43}
 
 \bibitem{ref22}
-Woolf B, Burleson W, Arroyo I, Dragon T, Cooper D, Picard R. Affect-aware tutors: recognising and responding to student affect. Int J Learn Technol. 2009;4(3/4):129--64. https://doi.org/10.1504/IJLT.2009.028804
+Woolf B, Burleson W, Arroyo I, Dragon T, Cooper D, Picard R. Affect-aware tutors: recognising and responding to student affect. Int J Learn Technol. 2009;4(3/4):129--64. \url{https://doi.org/10.1504/IJLT.2009.028804}
 
 \bibitem{ref23}
-Malekshahi S, Kheyridoost JM, Fatemi O. A general model for detecting learner engagement: implementation and evaluation. arXiv:2405.04251 [Preprint]. 2024. https://doi.org/10.48550/arXiv.2405.04251
+Malekshahi S, Kheyridoost JM, Fatemi O. A general model for detecting learner engagement: implementation and evaluation. arXiv:2405.04251 [Preprint]. 2024. \url{https://doi.org/10.48550/arXiv.2405.04251}
 
 \bibitem{ref24}
-He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. In: Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR); 2016. p. 770--8. https://doi.org/10.1109/CVPR.2016.90
+He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. In: Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR); 2016. p. 770--8. \url{https://doi.org/10.1109/CVPR.2016.90}
 
 \bibitem{ref25}
-Hu J, Shen L, Sun G. Squeeze-and-excitation networks. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR); 2018. p. 7132--41. https://doi.org/10.1109/CVPR.2018.00745
+Hu J, Shen L, Sun G. Squeeze-and-excitation networks. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR); 2018. p. 7132--41. \url{https://doi.org/10.1109/CVPR.2018.00745}
 
 \bibitem{ref26}
-Hochreiter S, Schmidhuber J. Long short-term memory. Neural Comput. 1997;9(8):1735--80. https://doi.org/10.1162/neco.1997.9.8.1735
+Hochreiter S, Schmidhuber J. Long short-term memory. Neural Comput. 1997;9(8):1735--80. \url{https://doi.org/10.1162/neco.1997.9.8.1735}
 
 \bibitem{ref27}
 Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, et al. Attention is all you need. In: Advances in Neural Information Processing Systems 30 (NeurIPS); 2017. p. 5998--6008.
 
 \bibitem{ref28}
-Wang Y, Ren F, Quan C. A new factored POMDP model framework for affective tutoring systems. IEEJ Trans Electr Electron Eng. 2018;13(11):1603--11. https://doi.org/10.1002/tee.22725
+Wang Y, Ren F, Quan C. A new factored POMDP model framework for affective tutoring systems. IEEJ Trans Electr Electron Eng. 2018;13(11):1603--11. \url{https://doi.org/10.1002/tee.22725}
 
 \bibitem{ref29}
-Ramachandran A, Sebo SS, Scassellati B. Personalized robot tutoring using the assistive tutor POMDP (AT-POMDP). In: Proceedings of the AAAI Conference on Artificial Intelligence. 2019;33(1):8050--7. https://doi.org/10.1609/aaai.v33i01.33018050
+Ramachandran A, Sebo SS, Scassellati B. Personalized robot tutoring using the assistive tutor POMDP (AT-POMDP). In: Proceedings of the AAAI Conference on Artificial Intelligence. 2019;33(1):8050--7. \url{https://doi.org/10.1609/aaai.v33i01.33018050}
 
 \bibitem{ref30}
-Henke A, Harley JM, Matin N, Cheval\`ere J, Hafner VV, Pinkwart N, et al. Multimodal perspectives on affective dynamics in an intelligent tutoring system. Learn Instr. 2026;103:102310. https://doi.org/10.1016/j.learninstruc.2025.102310
+Henke A, Harley JM, Matin N, Cheval\`ere J, Hafner VV, Pinkwart N, et al. Multimodal perspectives on affective dynamics in an intelligent tutoring system. Learn Instr. 2026;103:102310. \url{https://doi.org/10.1016/j.learninstruc.2025.102310}
 
 \bibitem{ref31}
 Csikszentmihalyi M. Flow: the psychology of optimal experience. New York: Harper \& Row; 1990.
 
 \bibitem{ref32}
-Sudharsan NM, Yogesh G, Priyadharshini SP. Emotionally-aware intelligent tutoring through affective computing and reinforcement learning. In: Proceedings of the Global Conference on Sustainable Energy Systems, Smart Electronics and Intelligent Computing (GCSESEIC 2025). Adv Eng Res. 2026;297:429--42. https://doi.org/10.2991/978-94-6239-654-8_35
+Sudharsan NM, Yogesh G, Priyadharshini SP. Emotionally-aware intelligent tutoring through affective computing and reinforcement learning. In: Proceedings of the Global Conference on Sustainable Energy Systems, Smart Electronics and Intelligent Computing (GCSESEIC 2025). Adv Eng Res. 2026;297:429--42. \url{https://doi.org/10.2991/978-94-6239-654-8_35}
 
 \bibitem{ref33}
-Hake RR. Interactive-engagement versus traditional methods: a six-thousand-student survey of mechanics test data for introductory physics courses. Am J Phys. 1998;66(1):64--74. https://doi.org/10.1119/1.18809
+Hake RR. Interactive-engagement versus traditional methods: a six-thousand-student survey of mechanics test data for introductory physics courses. Am J Phys. 1998;66(1):64--74. \url{https://doi.org/10.1119/1.18809}
 
 \bibitem{ref34}
-Mnih V, Kavukcuoglu K, Silver D, Rusu AA, Veness J, Bellemare MG, et al. Human-level control through deep reinforcement learning. Nature. 2015;518:529--33. https://doi.org/10.1038/nature14236
+Mnih V, Kavukcuoglu K, Silver D, Rusu AA, Veness J, Bellemare MG, et al. Human-level control through deep reinforcement learning. Nature. 2015;518:529--33. \url{https://doi.org/10.1038/nature14236}
 
 \bibitem{ref35}
 Raffin A, Hill A, Gleave A, Kanervisto A, Ernestus M, Dormann N. Stable-Baselines3: reliable reinforcement learning implementations. J Mach Learn Res. 2021;22(268):1--8.
 
 \bibitem{ref37}
-Sayed WS, Noeman AM, Abdellatif A, Abdelrazek M, Badawy MG, Hamed A, et al. AI-based adaptive personalized content presentation and exercises navigation for an effective and engaging e-learning platform. Multimed Tools Appl. 2023;82(3):3303--33. https://doi.org/10.1007/s11042-022-13076-8
+Sayed WS, Noeman AM, Abdellatif A, Abdelrazek M, Badawy MG, Hamed A, et al. AI-based adaptive personalized content presentation and exercises navigation for an effective and engaging e-learning platform. Multimed Tools Appl. 2023;82(3):3303--33. \url{https://doi.org/10.1007/s11042-022-13076-8}
 
 \bibitem{ref38}
-Kubotani Y, Fukuhara Y, Morishima S. RLTutor: reinforcement learning based adaptive tutoring system by modeling virtual student with fewer interactions. arXiv:2108.00268 [Preprint]. 2021. https://doi.org/10.48550/arXiv.2108.00268
+Kubotani Y, Fukuhara Y, Morishima S. RLTutor: reinforcement learning based adaptive tutoring system by modeling virtual student with fewer interactions. arXiv:2108.00268 [Preprint]. 2021. \url{https://doi.org/10.48550/arXiv.2108.00268}
 
 \bibitem{ref39}
 Sanz Ausin M, Azizsoltani H, Barnes T, Chi M. Leveraging deep reinforcement learning for pedagogical policy induction in an intelligent tutoring system. In: Proceedings of the 12th International Conference on Educational Data Mining (EDM); 2019. p. 168--77.
 
 \bibitem{ref41}
-Zerkouk M, Mihoubi M, Chikhaoui B. A comprehensive review of AI-based intelligent tutoring systems: applications and challenges. arXiv:2507.18882 [Preprint]. 2025. https://doi.org/10.48550/arXiv.2507.18882
+Zerkouk M, Mihoubi M, Chikhaoui B. A comprehensive review of AI-based intelligent tutoring systems: applications and challenges. arXiv:2507.18882 [Preprint]. 2025. \url{https://doi.org/10.48550/arXiv.2507.18882}
 
 \bibitem{ref42}
-Dulac-Arnold G, Levine N, Mankowitz DJ, Li J, Paduraru C, Gowal S, et al. Challenges of real-world reinforcement learning: definitions, benchmarks and analysis. Mach Learn. 2021;110(9):2419--68. https://doi.org/10.1007/s10994-021-05961-4
+Dulac-Arnold G, Levine N, Mankowitz DJ, Li J, Paduraru C, Gowal S, et al. Challenges of real-world reinforcement learning: definitions, benchmarks and analysis. Mach Learn. 2021;110(9):2419--68. \url{https://doi.org/10.1007/s10994-021-05961-4}
 
 \bibitem{ref43}
-Shiri FM, Ahmadi E, Rezaee M, Perumal T. Detection of student engagement in e-learning environments using EfficientNetV2-L together with RNN-based models. J Artif Intell. 2024;6(1):85--103. https://doi.org/10.32604/jai.2024.048911
+Shiri FM, Ahmadi E, Rezaee M, Perumal T. Detection of student engagement in e-learning environments using EfficientNetV2-L together with RNN-based models. J Artif Intell. 2024;6(1):85--103. \url{https://doi.org/10.32604/jai.2024.048911}
 
 \bibitem{ref44}
-Aly M. Revolutionizing online education: advanced facial expression recognition for real-time student progress tracking via deep learning model. Multimed Tools Appl. 2025;84(13):12575--614. https://doi.org/10.1007/s11042-024-19392-5
+Aly M. Revolutionizing online education: advanced facial expression recognition for real-time student progress tracking via deep learning model. Multimed Tools Appl. 2025;84(13):12575--614. \url{https://doi.org/10.1007/s11042-024-19392-5}
 
 \bibitem{ref45}
-Tulsani V, Sahatiya P, Parmar J, Parmar S. Real-time facial emotion recognition for AI-enhanced personalized learning. J Inf Syst Eng Manag. 2025;10(40s):427--36. https://doi.org/10.52783/jisem.v10i40s.7313
+Tulsani V, Sahatiya P, Parmar J, Parmar S. Real-time facial emotion recognition for AI-enhanced personalized learning. J Inf Syst Eng Manag. 2025;10(40s):427--36. \url{https://doi.org/10.52783/jisem.v10i40s.7313}
 
 \bibitem{ref46}
-Henderson P, Islam R, Bachman P, Pineau J, Precup D, Meger D. Deep reinforcement learning that matters. In: Proceedings of the AAAI Conference on Artificial Intelligence. 2018;32(1):3207--14. https://doi.org/10.1609/aaai.v32i1.11694
+Henderson P, Islam R, Bachman P, Pineau J, Precup D, Meger D. Deep reinforcement learning that matters. In: Proceedings of the AAAI Conference on Artificial Intelligence. 2018;32(1):3207--14. \url{https://doi.org/10.1609/aaai.v32i1.11694}
 
 \bibitem{ref47}
-Colas C, Sigaud O, Oudeyer PY. How many random seeds? Statistical power analysis in deep reinforcement learning experiments. arXiv:1806.08295 [Preprint]. 2018. https://doi.org/10.48550/arXiv.1806.08295
+Colas C, Sigaud O, Oudeyer PY. How many random seeds? Statistical power analysis in deep reinforcement learning experiments. arXiv:1806.08295 [Preprint]. 2018. \url{https://doi.org/10.48550/arXiv.1806.08295}
 
 \bibitem{ref48}
-Towers M, Kwiatkowski A, Terry J, Balis JU, De Cola G, Deleu T, et al. Gymnasium: a standard interface for reinforcement learning environments. arXiv:2407.17032 [Preprint]. 2024. https://doi.org/10.48550/arXiv.2407.17032
+Towers M, Kwiatkowski A, Terry J, Balis JU, De Cola G, Deleu T, et al. Gymnasium: a standard interface for reinforcement learning environments. arXiv:2407.17032 [Preprint]. 2024. \url{https://doi.org/10.48550/arXiv.2407.17032}
 
 \bibitem{ref49}
 VanLehn K. The behavior of tutoring systems. Int J Artif Intell Educ. 2006;16(3):227--65.
 
 \bibitem{ref50}
-Corbett AT, Anderson JR. Knowledge tracing: modeling the acquisition of procedural knowledge. User Model User-adapt Interact. 1994;4(4):253--78. https://doi.org/10.1007/BF01099821
+Corbett AT, Anderson JR. Knowledge tracing: modeling the acquisition of procedural knowledge. User Model User-adapt Interact. 1994;4(4):253--78. \url{https://doi.org/10.1007/BF01099821}
 
 \end{thebibliography}
 
