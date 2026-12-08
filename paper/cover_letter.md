@@ -19,7 +19,7 @@ We report the limitations plainly. The reinforcement-learning results are obtain
 
 **Fit with the journal.** The work combines computer vision, reinforcement learning and AI in education, and it emphasises reproducible evaluation. This matches the journal's interest in applied and methodological AI research.
 
-**Declarations.** This manuscript has not been published and is not under consideration elsewhere. All authors have approved the submission. The work received no specific funding, and the authors declare no competing interests. No new human-subject data were collected; facial data come from the public DAiSEE dataset, used under its licence. An AI writing assistant was used to help draft and edit the text, as stated in the manuscript; the authors verified all content and take full responsibility for it.
+**Declarations.** This manuscript is derived from the first author's bachelor thesis at the German University in Cairo (2026). The thesis has not been published as a journal or conference article, and this manuscript has not been published and is not under consideration elsewhere. All authors have approved the submission. The work received no specific funding, and the authors declare no competing interests. No new human-subject data were collected; facial data come from the public DAiSEE dataset, used under its licence. An AI writing assistant was used to help draft and edit the text, as stated in the manuscript; the authors verified all content and take full responsibility for it.
 
 Thank you for considering our manuscript.
 
