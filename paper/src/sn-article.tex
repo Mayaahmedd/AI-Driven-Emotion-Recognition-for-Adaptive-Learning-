@@ -104,7 +104,7 @@ The proposed system is a two-stage closed-loop pipeline. The perception stage in
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{Fig1}
+\includegraphics{Fig1}
 \caption{Closed-loop affect-aware tutoring framework. The perception zone maps a learner webcam clip to a four-label affect vector. The adaptive decision-making zone combines this vector with the learner's knowledge state to form the agent observation. The learning environment houses the synthetic student simulator and the reward signal that closes the reinforcement-learning loop}\label{fig:framework}
 \end{figure}
 
@@ -150,7 +150,7 @@ The FER model maps a clip tensor of shape $(B, T, C, H, W)$, where $B$ is the ba
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{Fig2}
+\includegraphics{Fig2}
 \caption{End-to-end FER architecture for multi-label academic affect recognition. A learner video clip is sampled to 24 frames and preprocessed, per-frame spatial features are extracted with a ResNet-50 backbone and recalibrated by a Squeeze-and-Excitation channel-attention block, the temporal pattern is encoded by a two-layer bidirectional LSTM, the time steps are aggregated by a temporal attention pooling layer, and a multi-label classification head produces four independent sigmoid scores. Per-label thresholds tuned on the validation set turn these scores into the final binary affect labels}\label{fig:ferarch}
 \end{figure}
 
@@ -296,7 +296,7 @@ The operational dependency between the two layers is asymmetric. The decision la
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\textwidth]{Fig3}
+\includegraphics{Fig3}
 \caption{Integrated FER-DQN pipeline. The perception layer converts a sampled video window to a four-channel affect vector; the FERAdapter assembles the reinforcement-learning state; the DQN policy emits a pedagogical action that updates the learner state at the next step}\label{fig:pipeline}
 \end{figure}
 
@@ -470,7 +470,7 @@ We evaluated the proposed model on the 1,784 DAiSEE test clips with the per-labe
 
 Table~\ref{tab:perlabel} and Fig.~\ref{fig:perlabel} give the per-label results. Boredom shows a deliberate recall-over-precision trade-off appropriate to an adaptation system that must not miss disengagement. The label accuracies of 0.802 for confusion and 0.911 for frustration are inflated by dominant negative-class prevalence, since 91.2\% of test clips are not confused and 95.5\% are not frustrated; F1 is therefore the valid performance indicator for these minority states. Both nonetheless clear the relevant benchmark of non-zero recall, which the classical baselines did not.
 
-The engagement result is not evidence of discrimination. Engagement is positive on 1,696 of the 1,784 test clips, and the engagement head assigns every test clip a probability of at least 0.71, so it predicts the positive label for every clip (no true negatives). Its precision, recall, F1 and accuracy are therefore exactly those of a constant-positive classifier and measure label prevalence rather than recognition. The threshold-free ROC-AUC in Table~\ref{tab:perlabel} (0.669) shows that the engagement scores carry some ranking information, but at the binarisation used here this does not translate into usable decisions. The label mapping makes the task nearly degenerate: 95.1\% of test clips have engagement intensity 2 or 3.
+The engagement result is not evidence of discrimination. Engagement is positive on 1,696 of the 1,784 test clips, and the engagement head assigns every test clip a probability of at least 0.71, so it predicts the positive label for every clip (no true negatives). Its precision, recall, F1 and accuracy are therefore exactly those of a constant-positive classifier and measure label prevalence rather than recognition. The threshold-free area under the receiver operating characteristic curve (ROC-AUC) in Table~\ref{tab:perlabel} (0.669) shows that the engagement scores carry some ranking information, but at the binarisation used here this does not translate into usable decisions. The label mapping makes the task nearly degenerate: 95.1\% of test clips have engagement intensity 2 or 3.
 
 To test whether the engagement result is only an artefact of this binarisation, we retrained the proposed model with an otherwise identical pipeline in which engagement is positive only at the highest intensity (level 3), so that 814 of the 1,784 test clips (45.6\%) are positive. Under this balanced definition the engagement head reaches ROC-AUC 0.594, precision 0.470, recall 0.903 and F1 0.618. This F1 is slightly below the 0.627 that a constant-positive classifier attains, and the label accuracy (0.492) is below the majority-class rate (0.544). The other three labels behave as in the main model (ROC-AUC 0.585, 0.586 and 0.615 for boredom, confusion and frustration). The weak engagement signal therefore persists when the label is balanced: the facial-video features learned here carry little information about engagement intensity on DAiSEE, in line with the modest engagement accuracies of 57.9--64.0\% reported by single-label studies (Table~\ref{tab:priorfer}).
 
@@ -494,7 +494,7 @@ Frustration & 80 & 0.60 & 0.205 & 0.338 & 0.255 & 0.911 & 0.634 \\
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\textwidth]{Fig4}
+\includegraphics{Fig4}
 \caption{Per-label precision, recall and F1 of the proposed model on the DAiSEE test split. The recall-over-precision trade-off on boredom, confusion and frustration is intentional for adaptation-oriented use}\label{fig:perlabel}
 \end{figure}
 
@@ -502,8 +502,8 @@ Training loss decreases monotonically from 0.7605 at epoch 1 to 0.4938 at epoch 
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\textwidth]{Fig5}
-\caption{Training loss and validation Macro F1 of the proposed model across epochs. The dashed vertical line marks the epoch-1 early-stopping checkpoint}\label{fig:training}
+\includegraphics{Fig5}
+\caption{Training loss and validation Macro F1 of the proposed model across epochs. The dotted vertical line marks the epoch-1 checkpoint selected by early stopping}\label{fig:training}
 \end{figure}
 
 \subsection{Imbalance-handling comparison}\label{subsec:ablation}
@@ -565,7 +565,7 @@ The training reward of the DQN policy crosses the rule-based expert level after 
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\textwidth]{Fig6}
+\includegraphics{Fig6}
 \caption{Training reward trajectory of the DQN policy on Configuration B, with the evaluation-time rewards of the rule-based and random baselines as horizontal references. The baselines do not undergo training; their lines are the average evaluation reward of fixed policies. Confidence band: 1.96 standard errors across ten seeds}\label{fig:reward}
 \end{figure}
 
@@ -577,8 +577,8 @@ Generalisation separates the two configurations. The canonical-trained policy re
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\textwidth]{Fig7}
-\caption{Per-seed normalised learning gain for both configurations. Violin shapes show the empirical distribution; the inner box reports the median and interquartile range}\label{fig:seeds}
+\includegraphics{Fig7}
+\caption{Per-seed normalised learning gain for both configurations. Violin shapes show the empirical distribution; the inner box reports the median and interquartile range, and each marker is one seed}\label{fig:seeds}
 \end{figure}
 
 \subsection{Affect-conditioned policy behaviour}\label{subsec:behaviour}
@@ -587,7 +587,7 @@ In the Configuration B evaluation episodes the simulated learner is labelled \em
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.85\textwidth]{Fig8}
+\includegraphics{Fig8}
 \caption{Policy probe of the ten Configuration-B DQN policies: share of greedy masked actions on 2,000 observations per emotion identifier sampled consistently with Rule A (cooldowns not modelled). Each row sums to one; entries below 0.05 are not printed}\label{fig:heatmap}
 \end{figure}
 
@@ -810,7 +810,7 @@ Henderson P, Islam R, Bachman P, Pineau J, Precup D, Meger D. Deep reinforcement
 Colas C, Sigaud O, Oudeyer PY. How many random seeds? Statistical power analysis in deep reinforcement learning experiments. arXiv:1806.08295 [Preprint]. 2018. \url{https://doi.org/10.48550/arXiv.1806.08295}
 
 \bibitem{ref48}
-Towers M, Kwiatkowski A, Terry J, Balis JU, De Cola G, Deleu T, et al. Gymnasium: a standard interface for reinforcement learning environments. arXiv:2407.17032 [Preprint]. 2024. \url{https://doi.org/10.48550/arXiv.2407.17032}
+Towers M, Kwiatkowski A, Terry J, Balis JU, De Cola G, Deleu T, et al. Gymnasium: a standard interface for reinforcement learning environments. In: Advances in Neural Information Processing Systems 38 (NeurIPS); 2025. p. 163114--29. \url{https://doi.org/10.52202/085713-4916}
 
 \bibitem{ref49}
 VanLehn K. The behavior of tutoring systems. Int J Artif Intell Educ. 2006;16(3):227--65.

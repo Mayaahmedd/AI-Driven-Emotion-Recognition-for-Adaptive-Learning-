@@ -31,7 +31,7 @@ SEEDS = [7, 13, 21, 42, 99, 314, 555, 777, 888, 999]
 
 plt.rcParams.update({
     "font.family": "Arial", "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9,
-    "xtick.labelsize": 8.5, "ytick.labelsize": 8.5, "legend.fontsize": 8,
+    "xtick.labelsize": 8.5, "ytick.labelsize": 8.5, "legend.fontsize": 8.5,
     "pdf.fonttype": 42, "ps.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False,
     "axes.linewidth": 0.8, "mathtext.fontset": "custom", "mathtext.rm": "Arial",
     "mathtext.it": "Arial:italic",
@@ -56,13 +56,13 @@ def fig4():
         pr = tp / max(tp + fp, 1); rc = tp / max(tp + fn, 1)
         P.append(pr); R.append(rc); F.append(2 * pr * rc / max(pr + rc, 1e-9))
     x = np.arange(4); w = 0.26
-    fig, ax = plt.subplots(figsize=(5.6, 2.9))
+    fig, ax = plt.subplots(figsize=(4.8, 2.9))
     for k, (vals, lab, col, hat) in enumerate([(P, "Precision", BLUE, ""), (R, "Recall", GREEN, "///"),
                                                 (F, "F1", RED, "...")]):
         bars = ax.bar(x + (k - 1) * w, vals, w, label=lab, color=col, edgecolor="black", lw=0.5, hatch=hat)
         if lab == "F1":
             for b, v in zip(bars, vals):
-                ax.text(b.get_x() + b.get_width() / 2, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=7.5)
+                ax.text(b.get_x() + b.get_width() / 2, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5)
     ax.set_xticks(x, labels)
     ax.set_ylim(0, 1.08); ax.set_ylabel("Score")
     ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.12))
@@ -75,13 +75,13 @@ def fig5():
     ep = [r["epoch"] for r in log]
     loss = [r["train_loss"] for r in log]
     mf1 = [r["macro_f1"] for r in log]
-    fig, ax = plt.subplots(figsize=(5.6, 2.7))
+    fig, ax = plt.subplots(figsize=(4.8, 2.7))
     ax2 = ax.twinx(); ax2.spines["right"].set_visible(True)
     l1, = ax.plot(ep, loss, "-o", color=RED, ms=4, lw=1.4, label="Training loss")
     l2, = ax2.plot(ep, mf1, "--s", color=BLUE, ms=4, lw=1.4, label="Validation Macro F1")
     best = ep[int(np.argmax(mf1))]
     ax.axvline(best, color=GREY, ls=":", lw=1)
-    ax.text(best + 0.08, 0.30, "selected\ncheckpoint", fontsize=7.5, color=GREY, va="center")
+    ax.text(best + 0.08, 0.30, "selected\ncheckpoint", fontsize=8.5, color=GREY, va="center")
     ax.set_xlabel("Epoch"); ax.set_ylabel("Training loss"); ax2.set_ylabel("Validation Macro F1")
     ax.set_xticks(ep); ax.set_ylim(0, max(loss) * 1.1); ax2.set_ylim(0, 0.6)
     ax.legend([l1, l2], [l1.get_label(), l2.get_label()], frameon=False, loc="lower left")
@@ -106,7 +106,7 @@ def fig6():
     b = res[res["configuration"] == "B_realistic_mixed"]
     rule = b[b["algorithm"] == "Rule"]["mean_episode_reward"].mean()
     rnd = b[b["algorithm"] == "Random"]["mean_episode_reward"].mean()
-    fig, ax = plt.subplots(figsize=(5.6, 2.8))
+    fig, ax = plt.subplots(figsize=(4.8, 2.8))
     ax.fill_between(grid, mu - 1.96 * se, mu + 1.96 * se, color=BLUE, alpha=0.18, lw=0)
     ax.plot(grid, mu, color=BLUE, lw=1.5, label="DQN policy (training episodes)")
     ax.axhline(rule, color=ORANGE, ls="--", lw=1.3, label=f"Rule-based expert (evaluation mean {rule:.2f})")
@@ -121,7 +121,7 @@ def fig6():
 def fig7():
     res = pd.read_csv(RL / "final_thesis_comparison" / "final_comparison_results.csv")
     data = [res[res["configuration"] == c]["learning_gain"].values for c in ("A_stable_canonical", "B_realistic_mixed")]
-    fig, ax = plt.subplots(figsize=(4.2, 2.9))
+    fig, ax = plt.subplots(figsize=(4.8, 2.9))
     parts = ax.violinplot(data, positions=[1, 2], showextrema=False, widths=0.7)
     for pc, col, hat in zip(parts["bodies"], (PURPLE, ORANGE), ("", "///")):
         pc.set_facecolor(col); pc.set_alpha(0.25); pc.set_edgecolor(col); pc.set_hatch(hat)
@@ -179,19 +179,19 @@ def fig8(n_per_state=2000):
                     mask[4] = 0
                 M[i, agent.predict(o, mask)] += 1
     M /= M.sum(1, keepdims=True)
-    fig, ax = plt.subplots(figsize=(5.8, 2.4))
+    fig, ax = plt.subplots(figsize=(4.8, 2.4))
     im = ax.imshow(M, cmap="Blues", vmin=0, vmax=1, aspect="auto")
     for i in range(4):
         for j in range(8):
             if M[i, j] >= 0.05:
-                ax.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=7.5,
+                ax.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=8.5,
                         color="white" if M[i, j] > 0.55 else "black")
     ax.set_xticks(range(8), act_lab, rotation=30, ha="right")
     ax.set_yticks(range(4), [e.capitalize() for e in emos])
     ax.set_xlabel("Action"); ax.set_ylabel("Emotion identifier")
     for sp in ax.spines.values():
         sp.set_visible(False)
-    cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02); cb.set_label("Share of probes", fontsize=8)
+    cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02); cb.set_label("Share of probes", fontsize=8.5)
     save(fig, "Fig8")
     rollout = pd.concat([pd.read_csv(RL / "logs" / f"steps_DQN_seed{s}.csv", usecols=["action_name", "emotion_name"]) for s in SEEDS])
     return M, rollout["emotion_name"].value_counts().to_dict(), rollout["action_name"].value_counts(normalize=True)
