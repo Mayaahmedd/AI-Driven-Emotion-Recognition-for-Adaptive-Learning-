@@ -47,7 +47,7 @@ venv/
 
 # Results/checkpoints
 checkpoints/
-RESULTS/
+/RESULTS/
 
 # Data
 data/
@@ -121,3 +121,32 @@ ScienceQA_DATA/val/8984/image.png
 RL_Module/logs/
 RL_Module/models/
 RL_Module/videos/
+
+# ---- Publication clean-up ----
+# Local virtual environments
+.venv311/
+# Third-party papers (copyrighted; local only, never publish)
+*.pdf
+literature/
+# Old copies and backups
+RL_Module copy/
+backup_before_rerun/
+RL_Module/models/_pre_maskfix/
+# DAiSEE-derived labels (regenerate with build_labels_exp42.py; DAiSEE licence)
+FER_Module/exp42_engagement_level3/labels/
+!paper/src/*.pdf
+
+# Internal working notes (keep local)
+paper/HANDOFF_PROMPT.md
+
+# Thesis source (submitted to GUC; kept local only)
+AI_driven Emotion recognition for adaptive learning*/
+AI_driven Emotion recognition for adaptive learning*.zip
+# Manuscript and cover letter (go to the journal, not GitHub)
+paper/src/
+paper/cover_letter.md
+
+# Local tool files
+.claude/
+.pytest_cache/
+*.code-workspace

@@ -1,0 +1,22 @@
+EXP31 ResNet50 + BiLSTM + Temporal Attention + Balanced CSV Test Report
+================================================================================
+Accuracy: 0.702354
+Macro F1: 0.310823
+Weighted F1: 0.665906
+
+              precision    recall  f1-score   support
+
+     Boredom       0.23      0.09      0.13       266
+  Engagement       0.78      0.89      0.83      1356
+   Confusion       0.31      0.11      0.16        92
+ Frustration       0.10      0.16      0.12        70
+
+    accuracy                           0.70      1784
+   macro avg       0.36      0.31      0.31      1784
+weighted avg       0.65      0.70      0.67      1784
+
+Confusion matrix:
+[[  23  218    1   24]
+ [  55 1209   19   73]
+ [   9   70   10    3]
+ [  11   46    2   11]]

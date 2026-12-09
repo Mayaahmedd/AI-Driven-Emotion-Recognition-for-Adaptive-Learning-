@@ -600,22 +600,29 @@ class StudentEnv(gym.Env):
 
 
 class DQNSafeEnv(gym.Wrapper):
-    """Resample masked actions for DQN training (SB3 has no native masking)."""
+    """Safety net that replaces masked actions before execution.
 
-    def __init__(self, env: gym.Env):
+    With ``MaskedDQN`` (agents/dqn_agent.py) the agent only ever selects
+    admissible actions, so this wrapper should never intervene. If it does,
+    the executed action differs from the one stored in the replay buffer, so
+    every intervention is counted in ``n_replaced`` for auditing.
+    """
+
+    def __init__(self, env: gym.Env, seed: Optional[int] = None):
         super().__init__(env)
-        self._rng = np.random.default_rng(config.DEFAULT_SEED)
+        self._rng = np.random.default_rng(config.DEFAULT_SEED if seed is None else seed)
+        self.n_replaced = 0
+
+    def get_action_mask(self) -> np.ndarray:
+        return self.env.unwrapped.get_action_mask()
 
     def step(self, action):
-        unwrapped = self.env.unwrapped
-        mask = unwrapped.get_action_mask()
-        attempts = 0
-        while mask[action] == 0 and attempts < 100:
+        mask = self.env.unwrapped.get_action_mask()
+        if mask[action] == 0:
             allowed = np.where(mask == 1)[0]
-            if len(allowed) == 0:
-                break
-            action = int(self._rng.choice(allowed))
-            attempts += 1
+            if len(allowed) > 0:
+                action = int(self._rng.choice(allowed))
+                self.n_replaced += 1
         return self.env.step(action)
 
 

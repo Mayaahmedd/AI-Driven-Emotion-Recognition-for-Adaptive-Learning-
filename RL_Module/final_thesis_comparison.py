@@ -270,7 +270,7 @@ def quick_eval_lg(
         cfg.set_all_seeds(seed)
         gains: List[float] = []
         for ep in range(1, n_episodes + 1):
-            obs, info = env.reset(seed=seed + ep)
+            obs, info = env.reset(seed=seed + cfg.VAL_SEED_OFFSET + ep)
             mask = info["action_masks"]
             start_k = env._state.knowledge
             done = False
@@ -817,10 +817,8 @@ def pairwise_statistics(results_df: pd.DataFrame) -> pd.DataFrame:
         p_vals.append(p_val)
 
     if p_vals:
-        order = np.argsort(p_vals)
-        holm = [1.0] * len(p_vals)
-        for rank, idx in enumerate(order):
-            holm[idx] = min(1.0, p_vals[idx] * (len(p_vals) - rank))
+        from RL_Module.evaluation.metrics import holm_adjust
+        holm = holm_adjust(p_vals)
         for i, row in enumerate(rows):
             row["p_holm"] = round(holm[i], 6)
     return pd.DataFrame(rows)

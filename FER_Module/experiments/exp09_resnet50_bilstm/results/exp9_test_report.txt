@@ -1,0 +1,17 @@
+===== EXP 9 TEST RESULTS =====
+Label Accuracy: 0.1913
+Macro F1      : 0.1553
+Micro F1      : 0.1659
+Samples F1    : 0.1345
+
+              precision    recall  f1-score   support
+
+     Boredom       0.22      0.94      0.36       377
+  Engagement       0.88      0.00      0.01      1696
+   Confusion       0.09      0.98      0.17       157
+ Frustration       0.04      0.75      0.08        80
+
+   micro avg       0.12      0.25      0.17      2310
+   macro avg       0.31      0.67      0.16      2310
+weighted avg       0.69      0.25      0.08      2310
+ samples avg       0.13      0.16      0.13      2310

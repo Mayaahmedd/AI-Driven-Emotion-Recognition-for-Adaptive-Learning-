@@ -1,0 +1,6 @@
+Epoch [1/5] | Train Loss: 0.4409 | Train Label Acc: 0.8272 | Val Loss: 2.7750 | Val Label Acc: 0.7649
+Saved best model to: /kaggle/working/FER_Project/checkpoints/exp8/best_model.pt
+Epoch [2/5] | Train Loss: 0.3410 | Train Label Acc: 0.8253 | Val Loss: 3.0276 | Val Label Acc: 0.7612
+Epoch [3/5] | Train Loss: 0.3176 | Train Label Acc: 0.8316 | Val Loss: 3.1595 | Val Label Acc: 0.7202
+Epoch [4/5] | Train Loss: 0.3073 | Train Label Acc: 0.8323 | Val Loss: 3.6673 | Val Label Acc: 0.6841
+Epoch [5/5] | Train Loss: 0.2890 | Train Label Acc: 0.8386 | Val Loss: 3.4021 | Val Label Acc: 0.6491

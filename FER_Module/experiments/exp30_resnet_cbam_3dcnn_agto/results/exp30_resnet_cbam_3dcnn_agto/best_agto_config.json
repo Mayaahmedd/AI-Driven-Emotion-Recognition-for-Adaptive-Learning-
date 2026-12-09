@@ -1,0 +1,16 @@
+{
+  "trial_id": 1,
+  "config": {
+    "lr": 5e-05,
+    "dropout": 0.4,
+    "temporal_channels": 256,
+    "gamma": 2.0,
+    "weight_decay": 5e-05
+  },
+  "best_macro_f1": 0.2651745990175023,
+  "best_metrics": {
+    "accuracy": 0.3289013296011197,
+    "macro_f1": 0.2651745990175023,
+    "weighted_f1": 0.3795022322616673
+  }
+}

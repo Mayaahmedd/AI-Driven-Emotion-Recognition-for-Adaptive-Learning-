@@ -1,0 +1,43 @@
+{
+  "thresholds": {
+    "Boredom": 0.05,
+    "Engagement": 0.05,
+    "Confusion": 0.6000000000000001,
+    "Frustration": 0.7500000000000001
+  },
+  "macro_f1": 0.3645924707665113,
+  "micro_f1": 0.6067892503536068,
+  "samples_f1": 0.6024797138586376,
+  "per_label_accuracy": {
+    "Boredom": 0.21132286995515695,
+    "Engagement": 0.9506726457399103,
+    "Confusion": 0.41760089686098656,
+    "Frustration": 0.8621076233183856
+  },
+  "per_class": {
+    "Boredom": {
+      "precision": 0.21132286995515695,
+      "recall": 1.0,
+      "f1": 0.3489125404905137,
+      "support": 377
+    },
+    "Engagement": {
+      "precision": 0.9506726457399103,
+      "recall": 1.0,
+      "f1": 0.9747126436781609,
+      "support": 1696
+    },
+    "Confusion": {
+      "precision": 0.0684931506849315,
+      "recall": 0.445859872611465,
+      "f1": 0.11874469889737066,
+      "support": 157
+    },
+    "Frustration": {
+      "precision": 0.011764705882352941,
+      "recall": 0.025,
+      "f1": 0.016,
+      "support": 80
+    }
+  }
+}

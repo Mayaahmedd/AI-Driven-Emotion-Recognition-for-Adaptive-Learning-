@@ -1,0 +1,17 @@
+{
+  "best_thresholds": {
+    "Boredom": 0.1,
+    "Engagement": 0.1,
+    "Confusion": 0.15,
+    "Frustration": 0.15
+  },
+  "per_class_best_f1_on_val": {
+    "Boredom": 0.22790697674418606,
+    "Engagement": 0.9383358098068351,
+    "Confusion": 0.14414414414414414,
+    "Frustration": 0.19230769230769232
+  },
+  "val_macro_f1_with_tuned_thresholds": 0.37567365575071443,
+  "val_micro_f1_with_tuned_thresholds": 0.6803377563329313,
+  "val_samples_f1_with_tuned_thresholds": 0.7107367789663102
+}

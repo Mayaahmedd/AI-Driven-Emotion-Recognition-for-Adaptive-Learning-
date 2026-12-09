@@ -340,3 +340,16 @@ def run_ablation(
             results["delta"][f"{algo}_{metric}"] = b_val - a_val
 
     return results
+
+
+def holm_adjust(p_values: List[float]) -> List[float]:
+    """Holm-Bonferroni step-down adjusted p-values (monotone, capped at 1)."""
+    p = np.asarray(p_values, dtype=float)
+    m = len(p)
+    order = np.argsort(p)
+    adjusted = np.empty(m)
+    running = 0.0
+    for rank, idx in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * p[idx]))
+        adjusted[idx] = running
+    return adjusted.tolist()

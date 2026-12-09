@@ -1,0 +1,22 @@
+Hybrid Baseline: ResNet50 Features + SVM
+================================================================================
+Accuracy: 0.758969
+Macro F1: 0.228994
+Weighted F1: 0.658286
+
+              precision    recall  f1-score   support
+
+     Boredom       0.00      0.00      0.00       266
+  Engagement       0.76      1.00      0.86      1356
+   Confusion       0.00      0.00      0.00        92
+ Frustration       0.33      0.03      0.05        70
+
+    accuracy                           0.76      1784
+   macro avg       0.27      0.26      0.23      1784
+weighted avg       0.59      0.76      0.66      1784
+
+Confusion matrix:
+[[   0  265    0    1]
+ [   1 1352    0    3]
+ [   1   91    0    0]
+ [   0   68    0    2]]

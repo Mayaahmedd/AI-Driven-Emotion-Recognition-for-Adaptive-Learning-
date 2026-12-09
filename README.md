@@ -1,139 +1,40 @@
-# AI-Driven-Emotion-Recognition-for-Adaptive-Learning-
-bachelor thesis 2026 
+# AI-Driven Emotion Recognition for Adaptive Learning
 
+This is the code for the article *"AI-Driven Emotion Recognition for Adaptive Learning: A Closed-Loop Facial Expression Recognition and Deep Q-Network Tutoring Framework"* (submitted to *Discover Artificial Intelligence*).
 
-3) pip install torch torchvision opencv-python matplotlib scikit-learn pandas jupyter
+The system has two parts:
 
-This installs the Python libraries you need.
+- **FER module** (`FER_Module/`): multi-label recognition of boredom, engagement, confusion and frustration from 10-s webcam clips (DAiSEE). It uses ResNet-50, a Squeeze-and-Excitation block, a 2-layer BiLSTM and temporal attention.
+- **RL module** (`RL_Module/`): a synthetic-learner tutoring MDP (Gymnasium) and a masked deep Q-network policy (Stable-Baselines3). The policy is compared with a rule-based expert and a random policy.
 
-torch → PyTorch, the main deep learning library  the main deep learning framework.
-You need it to:
+## Reproducing the paper
 
-build the FER model
-train the model
-run inference
-save/load checkpoints
-______________________________________________________________________________________________________
-torchvision → image tools and pretrained vision models like ResNet
-This supports computer vision tasks in PyTorch.
-You need it for:
+### FER results (Tables 5–8, Fig 4)
+- **Reported model:** `FER_Module/exp38_multilabel_resnet_se_bilstm2_attention_24frames/`. This folder holds the code and the exact test predictions, training log and reports behind the tables. Training ran on a Kaggle T4 GPU; see the folder's README.
+- **Engagement re-binarisation (level 3 only):** `FER_Module/exp42_engagement_level3/`.
+- **Compared models and earlier experiments:** `FER_Module/experiments/`. Its README lists which folder gives each row of Tables 5, 6 and 8.
+- **Data:** DAiSEE must be obtained from its authors under the DAiSEE licence. Frames and labels are not redistributed here.
 
-pretrained image models like ResNet-50
-image transforms
-dataset/image utilities
-______________________________________________________________________________________________________
-opencv-python → image and webcam processing
+### RL results (Tables 9–10, Figs 5–7)
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r RL_Module/requirements.txt
+# Configurations A and B: train DQN (10 seeds), select checkpoints, evaluate, test generalisation
+python -m RL_Module.final_thesis_comparison --phase all --no-import-legacy
+# DQN vs rule-based expert vs random, Welch t-tests with Holm correction
+python -m RL_Module.final_thesis_algorithm_comparison --phase all
+```
+Results are written to `RL_Module/final_thesis_comparison/` and `RL_Module/figures/final_thesis_algorithm_comparison/`. On a laptop CPU a full run takes about 30–40 minutes.
 
-This is OpenCV.
-You need it for:
+### Figures
+```bash
+python paper/figures_src/make_diagrams.py   # Figs 1-3
+python paper/figures_src/make_charts.py     # Figs 4-7 (needs the outputs above)
+```
 
-reading images
-webcam capture
-frame processing
-possible face image handling during inference
-______________________________________________________________________________________________________
-matplotlib → plotting graphs
-This is for plotting and visualization.
-You need it for:
+## Notes
+- **Action masking:** Stable-Baselines3 DQN has no native masking. `RL_Module/agents/dqn_agent.py::MaskedDQN` applies the admissibility mask at action-selection time, so the replay buffer always stores the executed action.
+- **Seeds:** checkpoint-selection episodes use reset seeds offset by `VAL_SEED_OFFSET` (in `RL_Module/config.py`), so they never overlap the evaluation episodes.
 
-training curves
-loss/accuracy graphs
-confusion matrix plots
-thesis figures if needed
-______________________________________________________________________________________________________
-scikit-learn → metrics like accuracy, F1-score, confusion matrix
-This is mainly for evaluation utilities.
-You need it for:
-
-accuracy
-precision
-recall
-F1-score
-confusion matrix
-train/validation utilities if needed
-______________________________________________________________________________________________________
-pandas → handling CSV/data tables
-This is for table/CSV handling.
-You need it for:
-
-reading label files
-managing dataset metadata
-logging experiment results
-______________________________________________________________________________________________________
-jupyter → notebooks for experiments
-
-This gives you Jupyter Notebook support.
-You need it for:
-
-quick experiments
-debugging
-testing preprocessing
-visualizing sample predictions
-______________________________________________________________________________________________________
-facenet-pytorch
-You installed this mainly for MTCNN.
-You need it for:
-
-face detection
-face alignment
-preparing webcam frames before FER classification
-______________________________________________________________________________________________________
-timm
-This is a model library with many pretrained vision models.
-You need it for:
-
-easy access to models like ResNet, ViT, and others
-faster experimentation without manually rebuilding models
-______________________________________________________________________________________________________
-tqdm
-This is for progress bars.
-You need it for:
-
-cleaner training loops
-seeing epoch/batch progress
-better monitoring during long runs
--------------------------------------------------------------------------------------------------------
-These files
-
-#transforms.py
-Contains preprocessing steps.
-
-#model.py
-Contains the model itself.
-
-#train.py
-This is the training script.
-
-It will:
-
-load the data
-train the model
-calculate loss
-save the best checkpoint
-
-#infer_image.py
-
-Runs prediction on one image.
-
-Good for testing:
-
-“Does my model work on this face image?”
-
-#infer_webcam.py
-
-Runs prediction from the webcam in real time.
-
-This comes later, not first.
-
-#smoothing.py
-
-Used later for temporal smoothing.
-
-eg:
-instead of trusting one frame
-average the last few predictions
-output a more stable emotion
-
-#utils.py
-
-Helper functions.
+## Licence and citation
+The code is released under the MIT Licence (see `LICENSE`). This licence covers the code only, not the DAiSEE dataset, which keeps its own licence. Please cite the article if you use this code.

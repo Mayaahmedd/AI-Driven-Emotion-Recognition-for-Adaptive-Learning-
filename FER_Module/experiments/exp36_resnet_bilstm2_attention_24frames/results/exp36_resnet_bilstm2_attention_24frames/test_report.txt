@@ -1,0 +1,22 @@
+Exp36 ResNet50 + 2-layer BiLSTM + Temporal Attention + 24 Frames
+================================================================================
+Accuracy: 0.580717
+Macro F1: 0.270533
+Weighted F1: 0.602483
+
+              precision    recall  f1-score   support
+
+     Boredom       0.16      0.26      0.20       266
+  Engagement       0.79      0.70      0.74      1356
+   Confusion       0.12      0.10      0.11        92
+ Frustration       0.03      0.03      0.03        70
+
+    accuracy                           0.58      1784
+   macro avg       0.28      0.27      0.27      1784
+weighted avg       0.63      0.58      0.60      1784
+
+Confusion matrix:
+[[ 70 156  10  30]
+ [327 955  51  23]
+ [ 17  56   9  10]
+ [ 22  42   4   2]]

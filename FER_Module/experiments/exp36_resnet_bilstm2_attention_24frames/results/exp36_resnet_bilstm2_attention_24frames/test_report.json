@@ -1,0 +1,77 @@
+{
+  "model": "Exp36 ResNet50 + 2-layer BiLSTM + Temporal Attention + 24 Frames",
+  "accuracy": 0.5807174887892377,
+  "macro_f1": 0.2705332350544779,
+  "weighted_f1": 0.6024828502741097,
+  "classification_report": {
+    "Boredom": {
+      "precision": 0.16055045871559634,
+      "recall": 0.2631578947368421,
+      "f1-score": 0.19943019943019943,
+      "support": 266.0
+    },
+    "Engagement": {
+      "precision": 0.7899090157154673,
+      "recall": 0.7042772861356932,
+      "f1-score": 0.7446393762183235,
+      "support": 1356.0
+    },
+    "Confusion": {
+      "precision": 0.12162162162162163,
+      "recall": 0.09782608695652174,
+      "f1-score": 0.10843373493975904,
+      "support": 92.0
+    },
+    "Frustration": {
+      "precision": 0.03076923076923077,
+      "recall": 0.02857142857142857,
+      "f1-score": 0.02962962962962963,
+      "support": 70.0
+    },
+    "accuracy": 0.5807174887892377,
+    "macro avg": {
+      "precision": 0.2757125817054791,
+      "recall": 0.27345817410012135,
+      "f1-score": 0.2705332350544779,
+      "support": 1784.0
+    },
+    "weighted avg": {
+      "precision": 0.6318195530670166,
+      "recall": 0.5807174887892377,
+      "f1-score": 0.6024828502741097,
+      "support": 1784.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      70,
+      156,
+      10,
+      30
+    ],
+    [
+      327,
+      955,
+      51,
+      23
+    ],
+    [
+      17,
+      56,
+      9,
+      10
+    ],
+    [
+      22,
+      42,
+      4,
+      2
+    ]
+  ],
+  "class_names": [
+    "Boredom",
+    "Engagement",
+    "Confusion",
+    "Frustration"
+  ]
+}

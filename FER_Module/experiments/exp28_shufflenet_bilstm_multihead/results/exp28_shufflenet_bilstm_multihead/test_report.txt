@@ -1,0 +1,22 @@
+EXP28 ShuffleNetV2 BiLSTM Multihead Attention Test Report
+======================================================================
+Accuracy: 0.515695
+Macro F1: 0.263591
+Weighted F1: 0.565791
+
+              precision    recall  f1-score   support
+
+     Boredom       0.17      0.21      0.19       266
+  Engagement       0.80      0.62      0.70      1356
+   Confusion       0.06      0.13      0.08        92
+ Frustration       0.06      0.17      0.09        70
+
+    accuracy                           0.52      1784
+   macro avg       0.27      0.28      0.26      1784
+weighted avg       0.64      0.52      0.57      1784
+
+Confusion matrix:
+[[ 55 129  43  39]
+ [243 841 149 123]
+ [ 18  46  12  16]
+ [ 12  38   8  12]]

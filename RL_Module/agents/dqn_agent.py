@@ -38,18 +38,59 @@ def make_env(
         include_persistent_obs=include_persistent_obs,
         obs_space_variant=obs_space_variant,
     )
-    env = DQNSafeEnv(env)
+    env = DQNSafeEnv(env, seed=seed)
     return Monitor(
         env,
         filename=str(config.LOGS_DIR / f"monitor_{algo_tag}_seed{seed}"),
     )
 
 
+class MaskedDQN(DQN):
+    """DQN whose behaviour policy only selects admissible actions.
+
+    SB3's DQN has no action masking. Masking inside the environment (replacing
+    an inadmissible action after it was chosen) makes the replay buffer store
+    an action that was never executed. Here the mask is applied at selection
+    time, in the warm-up, epsilon-random and greedy branches alike, so the
+    stored action is always the executed one.
+
+    The TD target ``max_a' Q(s', a')`` is not masked: the mask depends on the
+    intervention-cooldown history, which is not part of the observation.
+    """
+
+    def _current_masks(self) -> np.ndarray:
+        masks = self.env.env_method("get_action_mask")
+        return np.stack([np.asarray(m, dtype=bool) for m in masks])
+
+    def _sample_action(self, learning_starts, action_noise=None, n_envs=1):
+        masks = self._current_masks()
+        explore = self.num_timesteps < learning_starts
+        actions = np.empty(n_envs, dtype=np.int64)
+        q_values = None
+        for i in range(n_envs):
+            allowed = np.flatnonzero(masks[i])
+            if len(allowed) == 0:
+                allowed = np.arange(masks.shape[1])
+            if explore or np.random.rand() < self.exploration_rate:
+                actions[i] = int(np.random.choice(allowed))
+            else:
+                if q_values is None:
+                    obs_t, _ = self.policy.obs_to_tensor(self._last_obs)
+                    with torch.no_grad():
+                        q_values = self.q_net(obs_t).cpu().numpy()
+                q = q_values[i].copy()
+                blocked = np.ones_like(q, dtype=bool)
+                blocked[allowed] = False
+                q[blocked] = -np.inf
+                actions[i] = int(np.argmax(q))
+        return actions, actions
+
+
 class DQNAgent(BaseAgent):
     name = "DQN"
 
     def __init__(self):
-        self.model: Optional[DQN] = None
+        self.model: Optional[MaskedDQN] = None
         self._checkpoint_dir: Optional[Path] = None
         self._best_checkpoint: Optional[str] = None
 
@@ -63,7 +104,7 @@ class DQNAgent(BaseAgent):
         config.set_all_seeds(seed)
         hp = hyperparams or {}
         policy_kwargs = dict(net_arch=hp.get("net_arch", config.DQN_NET_ARCH))
-        self.model = DQN(
+        self.model = MaskedDQN(
             "MlpPolicy",
             env,
             learning_rate=hp.get("learning_rate", config.DQN_LEARNING_RATE),
@@ -107,7 +148,7 @@ class DQNAgent(BaseAgent):
         ckpt_path.mkdir(parents=True, exist_ok=True)
         self._checkpoint_dir = ckpt_path
 
-        self.model = DQN(
+        self.model = MaskedDQN(
             "MlpPolicy",
             env,
             learning_rate=hp.get("learning_rate", config.DQN_LEARNING_RATE),
@@ -140,7 +181,7 @@ class DQNAgent(BaseAgent):
         return [str(p) for p in paths]
 
     def load_checkpoint(self, path: str) -> None:
-        self.model = DQN.load(path)
+        self.model = MaskedDQN.load(path)
         self._best_checkpoint = path
 
     def select_best_checkpoint(
@@ -231,7 +272,7 @@ class DQNAgent(BaseAgent):
             self.model.save(path)
 
     def load(self, path: str) -> None:
-        self.model = DQN.load(path)
+        self.model = MaskedDQN.load(path)
 
     def verify_obs_compat(self, env: gym.Env) -> None:
         """Raise ValueError if saved model input dim mismatches environment observation space."""

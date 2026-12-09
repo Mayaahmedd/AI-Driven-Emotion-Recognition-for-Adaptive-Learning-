@@ -1,0 +1,22 @@
+EXP24 ShuffleNetV2 BiLSTM Balanced Augmentation Test Report
+======================================================================
+Accuracy: 0.525224
+Macro F1: 0.231982
+Weighted F1: 0.548502
+
+              precision    recall  f1-score   support
+
+     Boredom       0.09      0.14      0.11       266
+  Engagement       0.74      0.65      0.69      1356
+   Confusion       0.00      0.00      0.00        92
+ Frustration       0.09      0.23      0.13        70
+
+    accuracy                           0.53      1784
+   macro avg       0.23      0.25      0.23      1784
+weighted avg       0.58      0.53      0.55      1784
+
+Confusion matrix:
+[[ 36 195   0  35]
+ [355 885   0 116]
+ [  9  68   0  15]
+ [  8  46   0  16]]

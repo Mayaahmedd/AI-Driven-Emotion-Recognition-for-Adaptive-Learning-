@@ -1,0 +1,22 @@
+EXP25 ResNet50 CBAM TCN Single-label Test Report
+======================================================================
+Accuracy: 0.607623
+Macro F1: 0.275205
+Weighted F1: 0.613388
+
+              precision    recall  f1-score   support
+
+     Boredom       0.27      0.11      0.15       266
+  Engagement       0.77      0.76      0.77      1356
+   Confusion       0.10      0.17      0.13        92
+ Frustration       0.04      0.10      0.06        70
+
+    accuracy                           0.61      1784
+   macro avg       0.29      0.29      0.28      1784
+weighted avg       0.63      0.61      0.61      1784
+
+Confusion matrix:
+[[  28  204   24   10]
+ [  62 1033  107  154]
+ [   7   61   16    8]
+ [   7   44   12    7]]

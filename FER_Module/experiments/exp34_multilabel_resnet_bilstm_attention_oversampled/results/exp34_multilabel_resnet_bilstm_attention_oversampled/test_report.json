@@ -1,0 +1,71 @@
+{
+  "model": "Exp34 Multilabel ResNet50 + BiLSTM + Attention + Oversampling",
+  "threshold": 0.5,
+  "exact_match_accuracy": 0.57847533632287,
+  "per_label_accuracy": {
+    "Boredom": 0.7376681614349776,
+    "Engagement": 0.9349775784753364,
+    "Confusion": 0.8649103139013453,
+    "Frustration": 0.8918161434977578
+  },
+  "macro_f1": 0.3830966861008459,
+  "micro_f1": 0.7767543859649123,
+  "samples_f1": 0.8107516549220585,
+  "weighted_f1": 0.7669894093843382,
+  "classification_report": {
+    "Boredom": {
+      "precision": 0.3215686274509804,
+      "recall": 0.21750663129973474,
+      "f1-score": 0.25949367088607594,
+      "support": 377.0
+    },
+    "Engagement": {
+      "precision": 0.9593023255813954,
+      "recall": 0.972877358490566,
+      "f1-score": 0.9660421545667447,
+      "support": 1696.0
+    },
+    "Confusion": {
+      "precision": 0.16129032258064516,
+      "recall": 0.12738853503184713,
+      "f1-score": 0.1423487544483986,
+      "support": 157.0
+    },
+    "Frustration": {
+      "precision": 0.12582781456953643,
+      "recall": 0.2375,
+      "f1-score": 0.1645021645021645,
+      "support": 80.0
+    },
+    "micro avg": {
+      "precision": 0.7871111111111111,
+      "recall": 0.7666666666666667,
+      "f1-score": 0.7767543859649123,
+      "support": 2310.0
+    },
+    "macro avg": {
+      "precision": 0.3919972725456394,
+      "recall": 0.388818131205537,
+      "f1-score": 0.3830966861008459,
+      "support": 2310.0
+    },
+    "weighted avg": {
+      "precision": 0.7721198798899525,
+      "recall": 0.7666666666666667,
+      "f1-score": 0.7669894093843382,
+      "support": 2310.0
+    },
+    "samples avg": {
+      "precision": 0.8568759342301944,
+      "recall": 0.827914798206278,
+      "f1-score": 0.8107516549220585,
+      "support": 2310.0
+    }
+  },
+  "label_cols": [
+    "Boredom",
+    "Engagement",
+    "Confusion",
+    "Frustration"
+  ]
+}

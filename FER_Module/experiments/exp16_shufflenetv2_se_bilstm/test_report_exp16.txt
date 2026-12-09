@@ -1,0 +1,18 @@
+===== EXP 16 TEST RESULTS =====
+Test Loss      : 0.3409
+Label Accuracy : 0.7396
+Macro F1       : 0.4450
+Micro F1       : 0.6902
+Samples F1     : 0.7310
+
+Per-class F1:
+Boredom: 0.3445
+Engagement: 0.9747
+Confusion: 0.2568
+Frustration: 0.2039
+
+Thresholds used:
+Boredom: 0.10000000149011612
+Engagement: 0.10000000149011612
+Confusion: 0.15000000596046448
+Frustration: 0.15000000596046448
