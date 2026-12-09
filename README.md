@@ -9,12 +9,13 @@ The system has two parts:
 
 ## Reproducing the paper
 
-### FER results (Tables 4–6, Figs 4–5)
+### FER results (Tables 5–8, Fig 4)
 - **Reported model:** `FER_Module/exp38_multilabel_resnet_se_bilstm2_attention_24frames/`. This folder holds the code and the exact test predictions, training log and reports behind the tables. Training ran on a Kaggle T4 GPU; see the folder's README.
 - **Engagement re-binarisation (level 3 only):** `FER_Module/exp42_engagement_level3/`.
+- **Compared models and earlier experiments:** `FER_Module/experiments/`. Its README lists which folder gives each row of Tables 5, 6 and 8.
 - **Data:** DAiSEE must be obtained from its authors under the DAiSEE licence. Frames and labels are not redistributed here.
 
-### RL results (Tables 7–8, Figs 6–8)
+### RL results (Tables 9–10, Figs 5–7)
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r RL_Module/requirements.txt
@@ -28,7 +29,7 @@ Results are written to `RL_Module/final_thesis_comparison/` and `RL_Module/figur
 ### Figures
 ```bash
 python paper/figures_src/make_diagrams.py   # Figs 1-3
-python paper/figures_src/make_charts.py     # Figs 4-8 (needs the outputs above)
+python paper/figures_src/make_charts.py     # Figs 4-7 (needs the outputs above)
 ```
 
 ## Notes

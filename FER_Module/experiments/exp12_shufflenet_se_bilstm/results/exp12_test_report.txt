@@ -1,0 +1,17 @@
+===== EXP 12 TEST RESULTS =====
+Label Accuracy: 0.8180
+Macro F1      : 0.4039
+Micro F1      : 0.7220
+Samples F1    : 0.7873
+
+              precision    recall  f1-score   support
+
+     Boredom       0.36      0.23      0.28       377
+  Engagement       0.96      0.90      0.93      1696
+   Confusion       0.14      0.31      0.20       157
+ Frustration       0.15      0.35      0.21        80
+
+   micro avg       0.71      0.73      0.72      2310
+   macro avg       0.40      0.45      0.40      2310
+weighted avg       0.78      0.73      0.75      2310
+ samples avg       0.84      0.79      0.79      2310

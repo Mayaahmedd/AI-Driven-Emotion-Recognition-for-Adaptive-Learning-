@@ -1,0 +1,157 @@
+
+import sys
+import json
+from pathlib import Path
+
+import torch
+import numpy as np
+import pandas as pd
+from tqdm import tqdm
+from torch.utils.data import DataLoader
+from sklearn.metrics import accuracy_score, f1_score, classification_report, confusion_matrix
+
+sys.path.append("/kaggle/working/FER_Project/src_exp37")
+
+from dataset_exp37 import DAiSEESingleLabelDataset, CLASS_NAMES
+from model_exp37 import ShuffleNetV2SEBiLSTM2Attention
+
+
+BASE_INPUT = "/kaggle/input/datasets/mayaahmedd59/daisee-farmes"
+FRAMES_ROOT = f"{BASE_INPUT}/frames/frames"
+TEST_CSV = f"{BASE_INPUT}/test_singlelabel_all.csv"
+
+CHECKPOINT_DIR = "/kaggle/working/FER_Project/checkpoints/exp37_shufflenet_se_bilstm2_attention_24frames"
+CKPT_PATH = f"{CHECKPOINT_DIR}/best_model.pt"
+
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+BATCH_SIZE = 8
+NUM_WORKERS = 2
+
+
+@torch.no_grad()
+def main():
+    print("Using device:", DEVICE)
+    print("Checkpoint:", CKPT_PATH)
+
+    ckpt = torch.load(CKPT_PATH, map_location=DEVICE)
+
+    num_frames = ckpt.get("num_frames", 24)
+    image_size = ckpt.get("image_size", 224)
+
+    test_ds = DAiSEESingleLabelDataset(
+        TEST_CSV,
+        FRAMES_ROOT,
+        num_frames=num_frames,
+        image_size=image_size,
+        train=False,
+    )
+
+    test_loader = DataLoader(
+        test_ds,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        num_workers=NUM_WORKERS,
+        pin_memory=True,
+    )
+
+    model = ShuffleNetV2SEBiLSTM2Attention(
+        num_classes=4,
+        pretrained=False,
+        hidden_size=256,
+        num_layers=2,
+        dropout=0.5,
+        freeze_backbone=False,
+    ).to(DEVICE)
+
+    model.load_state_dict(ckpt["model_state_dict"])
+    model.eval()
+
+    all_preds = []
+    all_labels = []
+    all_probs = []
+    all_clip_ids = []
+
+    for batch in tqdm(test_loader, desc="Testing"):
+        x = batch["frames"].to(DEVICE)
+        y = batch["label"].to(DEVICE)
+
+        logits = model(x)
+        probs = torch.softmax(logits, dim=1)
+        preds = torch.argmax(logits, dim=1)
+
+        all_preds.extend(preds.cpu().numpy())
+        all_labels.extend(y.cpu().numpy())
+        all_probs.extend(probs.cpu().numpy())
+        all_clip_ids.extend(batch["clip_id"])
+
+    acc = accuracy_score(all_labels, all_preds)
+    macro_f1 = f1_score(all_labels, all_preds, average="macro", zero_division=0)
+    weighted_f1 = f1_score(all_labels, all_preds, average="weighted", zero_division=0)
+
+    report = classification_report(
+        all_labels,
+        all_preds,
+        target_names=CLASS_NAMES,
+        output_dict=True,
+        zero_division=0,
+    )
+
+    cm = confusion_matrix(all_labels, all_preds).tolist()
+
+    final_report = {
+        "model": "Exp37 ShuffleNetV2 + SE + 2-layer BiLSTM + Temporal Attention + 24 Frames",
+        "accuracy": float(acc),
+        "macro_f1": float(macro_f1),
+        "weighted_f1": float(weighted_f1),
+        "classification_report": report,
+        "confusion_matrix": cm,
+        "class_names": CLASS_NAMES,
+    }
+
+    print("\n===== EXP37 TEST RESULTS =====")
+    print("Accuracy:", acc)
+    print("Macro F1:", macro_f1)
+    print("Weighted F1:", weighted_f1)
+
+    print("\nClassification report:")
+    print(classification_report(all_labels, all_preds, target_names=CLASS_NAMES, zero_division=0))
+
+    print("\nConfusion matrix:")
+    print(np.array(cm))
+
+    with open(f"{CHECKPOINT_DIR}/test_report.json", "w") as f:
+        json.dump(final_report, f, indent=2)
+
+    with open(f"{CHECKPOINT_DIR}/test_report.txt", "w") as f:
+        f.write("Exp37 ShuffleNetV2 + SE + 2-layer BiLSTM + Temporal Attention + 24 Frames\n")
+        f.write("=" * 80 + "\n")
+        f.write(f"Accuracy: {acc:.6f}\n")
+        f.write(f"Macro F1: {macro_f1:.6f}\n")
+        f.write(f"Weighted F1: {weighted_f1:.6f}\n\n")
+        f.write(classification_report(all_labels, all_preds, target_names=CLASS_NAMES, zero_division=0))
+        f.write("\nConfusion matrix:\n")
+        f.write(str(np.array(cm)))
+
+    probs = np.array(all_probs)
+
+    pred_df = pd.DataFrame({
+        "ClipID": all_clip_ids,
+        "true_label": all_labels,
+        "pred_label": all_preds,
+        "true_name": [CLASS_NAMES[i] for i in all_labels],
+        "pred_name": [CLASS_NAMES[i] for i in all_preds],
+    })
+
+    for i, name in enumerate(CLASS_NAMES):
+        pred_df[f"prob_{name}"] = probs[:, i]
+
+    pred_df.to_csv(f"{CHECKPOINT_DIR}/test_predictions.csv", index=False)
+
+    print("\nSaved:")
+    print(f"{CHECKPOINT_DIR}/test_report.json")
+    print(f"{CHECKPOINT_DIR}/test_report.txt")
+    print(f"{CHECKPOINT_DIR}/test_predictions.csv")
+
+
+if __name__ == "__main__":
+    main()

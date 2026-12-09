@@ -1,0 +1,9 @@
+Exp 12 Training Log
+==================================================
+Epoch [1/5] | Train Loss: 0.9055 | Train Label Acc: 0.7079 | Val Loss: 1.1112 | Val Label Acc: 0.6554
+Saved best model to: /kaggle/working/FER_Project/checkpoints/exp12/best_model.pt
+Epoch [2/5] | Train Loss: 0.8162 | Train Label Acc: 0.6893 | Val Loss: 1.0526 | Val Label Acc: 0.5302
+Saved best model to: /kaggle/working/FER_Project/checkpoints/exp12/best_model.pt
+Epoch [3/5] | Train Loss: 0.7724 | Train Label Acc: 0.7064 | Val Loss: 1.0921 | Val Label Acc: 0.5258
+Epoch [4/5] | Train Loss: 0.7383 | Train Label Acc: 0.7135 | Val Loss: 1.1311 | Val Label Acc: 0.4833
+Epoch [5/5] | Train Loss: 0.6970 | Train Label Acc: 0.7253 | Val Loss: 1.1622 | Val Label Acc: 0.5982

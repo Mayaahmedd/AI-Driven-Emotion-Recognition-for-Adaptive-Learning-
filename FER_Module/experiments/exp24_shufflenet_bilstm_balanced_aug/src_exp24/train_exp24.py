@@ -1,0 +1,214 @@
+import os
+import sys
+import json
+from pathlib import Path
+
+import torch
+import torch.nn as nn
+from tqdm import tqdm
+from torch.utils.data import DataLoader
+from sklearn.metrics import accuracy_score, f1_score, classification_report
+
+sys.path.append("/kaggle/working/FER_Project/src_exp24")
+
+from dataset_exp24 import DAiSEESingleLabelDataset, CLASS_NAMES
+from model_exp24 import ShuffleNetV2BiLSTM
+
+
+BASE_INPUT = "/kaggle/input/datasets/mayaahmedd59/daisee-farmes"
+FRAMES_ROOT = f"{BASE_INPUT}/frames/frames"
+
+TRAIN_CSV = "/kaggle/working/FER_Project/processed_balanced/train_singlelabel_balanced_1000_each.csv"
+VAL_CSV = f"{BASE_INPUT}/val_singlelabel_all.csv"
+
+BASE_WORK = "/kaggle/working/FER_Project"
+CHECKPOINT_DIR = f"{BASE_WORK}/checkpoints/exp24_shufflenet_bilstm_balanced_aug"
+Path(CHECKPOINT_DIR).mkdir(parents=True, exist_ok=True)
+
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+NUM_FRAMES = 16
+IMAGE_SIZE = 224
+BATCH_SIZE = 8
+EPOCHS = 12
+LR = 1e-4
+NUM_WORKERS = 2
+
+
+@torch.no_grad()
+def evaluate(model, loader):
+    model.eval()
+
+    all_preds = []
+    all_labels = []
+
+    for batch in tqdm(loader, desc="Validation", leave=False):
+        x = batch["frames"].to(DEVICE)
+        y = batch["label"].to(DEVICE)
+
+        logits = model(x)
+        preds = torch.argmax(logits, dim=1)
+
+        all_preds.extend(preds.cpu().numpy())
+        all_labels.extend(y.cpu().numpy())
+
+    acc = accuracy_score(all_labels, all_preds)
+    macro_f1 = f1_score(all_labels, all_preds, average="macro", zero_division=0)
+    weighted_f1 = f1_score(all_labels, all_preds, average="weighted", zero_division=0)
+
+    report_dict = classification_report(
+        all_labels,
+        all_preds,
+        target_names=CLASS_NAMES,
+        output_dict=True,
+        zero_division=0,
+    )
+
+    return {
+        "accuracy": float(acc),
+        "macro_f1": float(macro_f1),
+        "weighted_f1": float(weighted_f1),
+        "classification_report": report_dict,
+    }
+
+
+def main():
+    print("Using device:", DEVICE)
+    print("TRAIN_CSV exists:", os.path.exists(TRAIN_CSV))
+    print("VAL_CSV exists:", os.path.exists(VAL_CSV))
+    print("FRAMES_ROOT:", FRAMES_ROOT)
+
+    train_ds = DAiSEESingleLabelDataset(
+        TRAIN_CSV,
+        FRAMES_ROOT,
+        num_frames=NUM_FRAMES,
+        image_size=IMAGE_SIZE,
+        train=True,
+    )
+
+    val_ds = DAiSEESingleLabelDataset(
+        VAL_CSV,
+        FRAMES_ROOT,
+        num_frames=NUM_FRAMES,
+        image_size=IMAGE_SIZE,
+        train=False,
+    )
+
+    train_loader = DataLoader(
+        train_ds,
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+        num_workers=NUM_WORKERS,
+        pin_memory=True,
+    )
+
+    val_loader = DataLoader(
+        val_ds,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        num_workers=NUM_WORKERS,
+        pin_memory=True,
+    )
+
+    model = ShuffleNetV2BiLSTM(
+        num_classes=4,
+        pretrained=True,
+        hidden_size=256,
+        num_layers=1,
+        dropout=0.4,
+        freeze_backbone=False,
+    ).to(DEVICE)
+
+    criterion = nn.CrossEntropyLoss()
+
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=LR,
+        weight_decay=1e-5,
+    )
+
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer,
+        mode="max",
+        factor=0.5,
+        patience=2,
+    )
+
+    best_macro_f1 = -1
+    log_rows = []
+
+    for epoch in range(1, EPOCHS + 1):
+        model.train()
+        total_loss = 0.0
+
+        pbar = tqdm(train_loader, desc=f"Epoch {epoch}/{EPOCHS}")
+
+        for batch in pbar:
+            x = batch["frames"].to(DEVICE)
+            y = batch["label"].to(DEVICE)
+
+            optimizer.zero_grad()
+
+            logits = model(x)
+            loss = criterion(logits, y)
+
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
+            optimizer.step()
+
+            total_loss += loss.item()
+            pbar.set_postfix(loss=loss.item())
+
+        avg_loss = total_loss / len(train_loader)
+
+        val_metrics = evaluate(model, val_loader)
+        scheduler.step(val_metrics["macro_f1"])
+
+        row = {
+            "epoch": epoch,
+            "train_loss": avg_loss,
+            "accuracy": val_metrics["accuracy"],
+            "macro_f1": val_metrics["macro_f1"],
+            "weighted_f1": val_metrics["weighted_f1"],
+        }
+
+        log_rows.append(row)
+
+        print(f"\nEpoch {epoch}")
+        print(f"Train Loss: {avg_loss:.4f}")
+        print(f"Val Accuracy: {val_metrics['accuracy']:.4f}")
+        print(f"Val Macro F1: {val_metrics['macro_f1']:.4f}")
+        print(f"Val Weighted F1: {val_metrics['weighted_f1']:.4f}")
+
+        with open(f"{CHECKPOINT_DIR}/train_log.json", "w") as f:
+            json.dump(log_rows, f, indent=2)
+
+        if val_metrics["macro_f1"] > best_macro_f1:
+            best_macro_f1 = val_metrics["macro_f1"]
+
+            ckpt_path = f"{CHECKPOINT_DIR}/best_model.pt"
+
+            torch.save(
+                {
+                    "model_state_dict": model.state_dict(),
+                    "epoch": epoch,
+                    "best_macro_f1": best_macro_f1,
+                    "num_frames": NUM_FRAMES,
+                    "image_size": IMAGE_SIZE,
+                    "class_names": CLASS_NAMES,
+                    "model": "ShuffleNetV2BiLSTM",
+                    "preprocessing": "balanced train csv + augmentation",
+                },
+                ckpt_path,
+            )
+
+            with open(f"{CHECKPOINT_DIR}/best_val_report.json", "w") as f:
+                json.dump(val_metrics, f, indent=2)
+
+            print("Saved best checkpoint:", ckpt_path)
+
+    print("Training complete. Best Macro F1:", best_macro_f1)
+
+
+if __name__ == "__main__":
+    main()

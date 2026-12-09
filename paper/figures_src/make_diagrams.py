@@ -18,6 +18,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 OUT = Path(__file__).resolve().parents[1] / "src"
+OUT.mkdir(parents=True, exist_ok=True)
 TW = 5.1  # drawing width in inches (text width is 5.15 in)
 MG = 0.03  # margin so outer borders are not clipped
 CW = TW - 2 * MG  # usable content width

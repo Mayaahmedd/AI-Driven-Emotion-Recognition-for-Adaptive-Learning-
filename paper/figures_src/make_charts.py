@@ -25,6 +25,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "paper" / "src"
+OUT.mkdir(parents=True, exist_ok=True)
 EXP38 = ROOT / "FER_Module" / "exp38_multilabel_resnet_se_bilstm2_attention_24frames" / "results"
 RL = ROOT / "RL_Module"
 SEEDS = [7, 13, 21, 42, 99, 314, 555, 777, 888, 999]

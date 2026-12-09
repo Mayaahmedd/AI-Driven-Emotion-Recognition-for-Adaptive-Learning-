@@ -1,0 +1,8 @@
+Exp 7 Training Log
+==================================================
+Epoch [1/5] | Train Loss: 0.4822 | Train Label Acc: 0.7985 | Val Loss: 3.1463 | Val Label Acc: 0.8183
+Saved best model to: /kaggle/working/FER_Project/checkpoints/exp7/best_model.pt
+Epoch [2/5] | Train Loss: 0.3560 | Train Label Acc: 0.8035 | Val Loss: 3.3217 | Val Label Acc: 0.7797
+Epoch [3/5] | Train Loss: 0.3354 | Train Label Acc: 0.8085 | Val Loss: 3.9548 | Val Label Acc: 0.8187
+Epoch [4/5] | Train Loss: 0.3287 | Train Label Acc: 0.8128 | Val Loss: 3.6701 | Val Label Acc: 0.8075
+Epoch [5/5] | Train Loss: 0.3185 | Train Label Acc: 0.8183 | Val Loss: 4.1999 | Val Label Acc: 0.7715

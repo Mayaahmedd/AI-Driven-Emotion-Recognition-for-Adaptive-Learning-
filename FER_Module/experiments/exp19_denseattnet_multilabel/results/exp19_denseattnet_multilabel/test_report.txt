@@ -1,0 +1,18 @@
+EXP19 DenseAttNet-style Multi-label DAiSEE Test Report
+============================================================
+Threshold: 0.5
+Macro F1: 0.379280
+Micro F1: 0.511339
+Samples F1: 0.476044
+
+Per-label accuracy:
+Boredom: 0.371076
+Engagement: 0.855942
+Confusion: 0.234865
+Frustration: 0.376121
+
+Per-class precision/recall/F1:
+Boredom: {'precision': 0.23411848679514632, 'recall': 0.870026525198939, 'f1': 0.3689538807649044, 'support': 377}
+Engagement: {'precision': 0.9477286869943995, 'recall': 0.8979952830188679, 'f1': 0.9221919467151075, 'support': 1696}
+Confusion: {'precision': 0.08459422283356259, 'recall': 0.7834394904458599, 'f1': 0.1527001862197393, 'support': 157}
+Frustration: {'precision': 0.039250669045495096, 'recall': 0.55, 'f1': 0.07327227310574522, 'support': 80}

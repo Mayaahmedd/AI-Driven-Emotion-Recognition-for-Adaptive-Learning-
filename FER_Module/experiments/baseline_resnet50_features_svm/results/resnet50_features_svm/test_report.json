@@ -1,0 +1,77 @@
+{
+  "model": "ResNet50 Features + SVM",
+  "accuracy": 0.7589686098654709,
+  "macro_f1": 0.22899442091819588,
+  "weighted_f1": 0.6582856101647862,
+  "classification_report": {
+    "Boredom": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 266.0
+    },
+    "Engagement": {
+      "precision": 0.7612612612612613,
+      "recall": 0.9970501474926253,
+      "f1-score": 0.8633461047254151,
+      "support": 1356.0
+    },
+    "Confusion": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 92.0
+    },
+    "Frustration": {
+      "precision": 0.3333333333333333,
+      "recall": 0.02857142857142857,
+      "f1-score": 0.05263157894736842,
+      "support": 70.0
+    },
+    "accuracy": 0.7589686098654709,
+    "macro avg": {
+      "precision": 0.27364864864864863,
+      "recall": 0.2564053940160135,
+      "f1-score": 0.22899442091819588,
+      "support": 1784.0
+    },
+    "weighted avg": {
+      "precision": 0.5917060558316163,
+      "recall": 0.7589686098654709,
+      "f1-score": 0.6582856101647862,
+      "support": 1784.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      0,
+      265,
+      0,
+      1
+    ],
+    [
+      1,
+      1352,
+      0,
+      3
+    ],
+    [
+      1,
+      91,
+      0,
+      0
+    ],
+    [
+      0,
+      68,
+      0,
+      2
+    ]
+  ],
+  "class_names": [
+    "Boredom",
+    "Engagement",
+    "Confusion",
+    "Frustration"
+  ]
+}

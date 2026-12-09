@@ -1,0 +1,22 @@
+EXP22 ResNet50 BiLSTM Single-label Test Report
+============================================================
+Accuracy: 0.656390
+Macro F1: 0.282164
+Weighted F1: 0.648220
+
+              precision    recall  f1-score   support
+
+     Boredom       0.22      0.18      0.20       266
+  Engagement       0.79      0.82      0.81      1356
+   Confusion       0.10      0.17      0.12        92
+ Frustration       0.00      0.00      0.00        70
+
+    accuracy                           0.66      1784
+   macro avg       0.28      0.29      0.28      1784
+weighted avg       0.64      0.66      0.65      1784
+
+Confusion matrix:
+[[  48  185   31    2]
+ [ 137 1107  107    5]
+ [  18   56   16    2]
+ [  14   45   11    0]]

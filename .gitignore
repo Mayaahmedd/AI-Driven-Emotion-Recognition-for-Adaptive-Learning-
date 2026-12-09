@@ -47,7 +47,7 @@ venv/
 
 # Results/checkpoints
 checkpoints/
-RESULTS/
+/RESULTS/
 
 # Data
 data/
@@ -138,3 +138,10 @@ FER_Module/exp42_engagement_level3/labels/
 
 # Internal working notes (keep local)
 paper/HANDOFF_PROMPT.md
+
+# Thesis source (submitted to GUC; kept local only)
+AI_driven Emotion recognition for adaptive learning*/
+AI_driven Emotion recognition for adaptive learning*.zip
+# Manuscript and cover letter (go to the journal, not GitHub)
+paper/src/
+paper/cover_letter.md

@@ -12,20 +12,17 @@ pip install -r RL_Module/requirements.txt
 export PYTHONPATH="$(pwd)"
 ```
 
-## Final thesis studies
+## Paper results
 
 ```bash
 export PYTHONPATH="$(pwd)"
-python -m RL_Module.action_gain_ablation --phase all
-python -m RL_Module.combined_improvement_validation --phase all
-python -m RL_Module.final_thesis_comparison --phase all
+# Configurations A and B: train DQN (10 seeds), select checkpoints, evaluate, test generalisation
+python -m RL_Module.final_thesis_comparison --phase all --no-import-legacy
+# DQN vs rule-based expert vs random, Welch t-tests with Holm correction
 python -m RL_Module.final_thesis_algorithm_comparison --phase all
-python -m RL_Module.final_dqn_model_study --phase all
 ```
 
-Outputs live under `RL_Module/figures/` (four study folders) and `RL_Module/final_thesis_comparison/`.
-
-Superseded experiments, Double DQN work, and historical reports are under `RL_Module/archive/` (see `repository_cleanup_report.txt`).
+Outputs live in `RL_Module/final_thesis_comparison/` and `RL_Module/figures/final_thesis_algorithm_comparison/`.
 
 ## Run tests
 
