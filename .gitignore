@@ -145,3 +145,8 @@ AI_driven Emotion recognition for adaptive learning*.zip
 # Manuscript and cover letter (go to the journal, not GitHub)
 paper/src/
 paper/cover_letter.md
+
+# Local tool files
+.claude/
+.pytest_cache/
+*.code-workspace
