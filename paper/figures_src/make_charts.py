@@ -67,7 +67,7 @@ def fig4():
     ax.set_ylim(0, 1.08); ax.set_ylabel("Score")
     ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.12))
     ax.yaxis.grid(True, lw=0.4, color="#dddddd"); ax.set_axisbelow(True)
-    save(fig, "Fig4")
+    save(fig, "unused_per_label_bars")
 
 
 def fig5():
@@ -85,7 +85,7 @@ def fig5():
     ax.set_xlabel("Epoch"); ax.set_ylabel("Training loss"); ax2.set_ylabel("Validation Macro F1")
     ax.set_xticks(ep); ax.set_ylim(0, max(loss) * 1.1); ax2.set_ylim(0, 0.6)
     ax.legend([l1, l2], [l1.get_label(), l2.get_label()], frameon=False, loc="lower left")
-    save(fig, "Fig5")
+    save(fig, "Fig4")
 
 
 def _monitor_curve(seed, window=50, grid=np.arange(2500, 50001, 500)):
@@ -115,7 +115,7 @@ def fig6():
     ax.set_xlim(0, 50000)
     ax.legend(frameon=False, loc="lower right")
     ax.yaxis.grid(True, lw=0.4, color="#dddddd"); ax.set_axisbelow(True)
-    save(fig, "Fig6")
+    save(fig, "Fig5")
 
 
 def fig7():
@@ -133,7 +133,7 @@ def fig7():
     ax.set_xticks([1, 2], ["Configuration A\n(canonical learner)", "Configuration B\n(mixed population)"])
     ax.set_ylabel("Normalised learning gain\n(per seed)")
     ax.yaxis.grid(True, lw=0.4, color="#dddddd"); ax.set_axisbelow(True)
-    save(fig, "Fig7")
+    save(fig, "Fig6")
 
 
 def fig8(n_per_state=2000):
@@ -192,14 +192,14 @@ def fig8(n_per_state=2000):
     for sp in ax.spines.values():
         sp.set_visible(False)
     cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02); cb.set_label("Share of probes", fontsize=8.5)
-    save(fig, "Fig8")
+    save(fig, "Fig7")
     rollout = pd.concat([pd.read_csv(RL / "logs" / f"steps_DQN_seed{s}.csv", usecols=["action_name", "emotion_name"]) for s in SEEDS])
     return M, rollout["emotion_name"].value_counts().to_dict(), rollout["action_name"].value_counts(normalize=True)
 
 
 if __name__ == "__main__":
     import sys
-    which = sys.argv[1:] or ["4", "5", "6", "7", "8"]
+    which = sys.argv[1:] or ["5", "6", "7", "8"]  # function fig5 writes Fig4.pdf, fig6 -> Fig5, fig7 -> Fig6, fig8 -> Fig7
     for w in which:
         r = {"4": fig4, "5": fig5, "6": fig6, "7": fig7, "8": fig8}[w]()
         if w == "8":

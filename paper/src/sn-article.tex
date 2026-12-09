@@ -49,13 +49,6 @@ This paper addresses three research questions:
 \item RQ2: In a tutoring simulator built on published theories of learning and academic emotion, does a policy that observes the learner's affect learn better tutoring decisions than fixed rules that map each emotion to an action?
 \item RQ3: Does training the policy on a varied population of learners, rather than on a single learner type, help it generalise to learners it has not seen?
 \end{itemize}
-To answer them, the study pursues four objectives:
-\begin{itemize}
-\item To train a multi-label academic FER model on DAiSEE that jointly predicts boredom, engagement, confusion and frustration as independent binary labels, evaluated under a unified standardised pipeline applied to all competing architectures.
-\item To formulate adaptive tutoring as a Markov Decision Process (MDP), built on published theories of learning and academic emotion, whose state encodes the learner's cognitive-affective condition, with an eight-action pedagogical space, admissibility masking, and a multi-objective reward coupling normalised learning gain with affective regulation.
-\item To train a Deep Q-Network (DQN) tutoring policy against a heterogeneous synthetic learner population and compare it against a hand-crafted affect-aware expert and a uniform random baseline using effect sizes and Holm-corrected significance tests.
-\item To define an adapter between the perception and decision layers, so that the trained policy can receive FER output in place of simulated affect.
-\end{itemize}
 
 The contributions that follow from these objectives are fourfold. First, the study reports, to our knowledge, the first cross-architecture comparison of the four-state multi-label DAiSEE task under a single standardised preprocessing and evaluation pipeline, which converts a body of mutually incomparable published numbers into a controlled comparison. Second, it specifies the tutoring MDP completely, including every transition, reward and masking constant, and states which components follow published models and which are design choices. Third, it benchmarks a learned value-based tutoring policy against both a rule-based expert and a random controller across ten seeds with effect sizes and corrected significance tests. Fourth, it defines the adapter that connects the two components and states precisely which parts of that connection are implemented and which remain future work.
 
@@ -157,7 +150,7 @@ Before training, we assign each clip to a single dominant affective group under 
 
 \subsection{FER architecture}\label{subsec:ferarch}
 
-The FER model maps a clip tensor of shape $(B, T, C, H, W)$, where $B$ is the batch size, $T = 24$, $C = 3$ and $H = W = 224$, to four independent sigmoid scores through five blocks (Fig.~\ref{fig:ferarch}).
+The FER model maps a clip tensor of shape $(B, T, C, H, W)$, where $B$ is the batch size, $T = 24$ is the number of frames per clip, $C = 3$ is the number of colour channels (red, green and blue) and $H = W = 224$ is the frame height and width in pixels, to four independent sigmoid scores through five blocks (Fig.~\ref{fig:ferarch}).
 
 \begin{figure}[h]
 \centering
@@ -374,7 +367,7 @@ We compare two training configurations. Configuration A trains the policy agains
 
 \subsubsection{Seeds, determinism and aggregation}\label{subsubsec:seeds}
 
-Two reproducibility mechanisms operate at different levels, and we distinguish them throughout. Between-seed variance estimation trains and evaluates each configuration across ten independent random seeds, each a fully independent run with its own network initialisation, population sample and episode-reset sequence. Reporting results over multiple independent seeds follows the recommendations of Henderson et al. \cite{ref46}, and Colas et al. \cite{ref47} discuss the statistical power of such seed-level comparisons. We aggregate per-seed means into 95\% confidence intervals computed as the mean $\pm 1.96$ standard errors across seeds. Within-seed determinism fixes every stochastic component, namely weight initialisation, the population sampler, environment resets and replay-buffer sampling, to a deterministic offset derived from the seed index, so that re-running a seed under the same software configuration reproduces identical trajectories, metrics and checkpoints. We evaluate each trained policy over 500 episodes per seed across all ten seeds. All baselines share the environment, synthetic population and seed schedule of the DQN policy, so every cross-policy comparison uses identical learner populations and episode sequences.
+We train and evaluate each configuration with ten independent seeds, each with its own network initialisation, learner sample and episode sequence, following the recommendation of Henderson et al. \cite{ref46} to report results over multiple seeds; Colas et al. \cite{ref47} discuss the statistical power of such comparisons. Within a seed every random component is seeded, so a run can be reproduced exactly. We evaluate each trained policy on 500 episodes per seed and aggregate the per-seed means into 95\% confidence intervals (mean $\pm 1.96$ standard errors). The rule-based and random baselines use the same environment, learners and episode seeds as the DQN policy.
 
 \subsubsection{Baselines}\label{subsubsec:baselines}
 
@@ -477,15 +470,11 @@ ShuffleNetV2 + SE + 2-BiLSTM, tuned thresholds & 24 & 0.445 & 0.740 \\
 
 \subsection{Per-label performance and training behaviour}\label{subsec:perlabel}
 
-We evaluated the proposed model on the 1,784 DAiSEE test clips with the per-label thresholds saved at the validation checkpoint, namely 0.30 for boredom, 0.10 for engagement, 0.60 for confusion and 0.60 for frustration, all frozen at test time. Aggregate performance is Macro F1 0.453, Micro F1 0.724, Weighted F1 0.798, Samples F1 0.746 and overall label accuracy 0.782. Weighted, Samples and Micro F1 are dominated by engagement, the most frequent label; Macro F1 weights all four labels equally and falls below the others because boredom, confusion and frustration remain harder than engagement even under imbalance-aware training.
+We evaluated the proposed model on the 1,784 DAiSEE test clips with the per-label thresholds chosen on the validation set (0.30 for boredom, 0.10 for engagement, 0.60 for confusion and 0.60 for frustration). Aggregate performance is Macro F1 0.453, Micro F1 0.724, Weighted F1 0.798, Samples F1 0.746 and label accuracy 0.782, and Table~\ref{tab:perlabel} gives the per-label results. Boredom favours recall over precision, which suits an adaptive system that must not miss disengagement. The accuracies for confusion (0.802) and frustration (0.911) mainly reflect how rare these states are, since 91.2\% and 95.5\% of test clips are negative for them, so F1 and ROC-AUC are the meaningful indicators.
 
-Table~\ref{tab:perlabel} and Fig.~\ref{fig:perlabel} give the per-label results. Boredom shows a deliberate recall-over-precision trade-off appropriate to an adaptation system that must not miss disengagement. The label accuracies of 0.802 for confusion and 0.911 for frustration are inflated by dominant negative-class prevalence, since 91.2\% of test clips are not confused and 95.5\% are not frustrated; F1 is therefore the valid performance indicator for these minority states. Both nonetheless clear the relevant benchmark of non-zero recall, which the classical baselines did not.
+Engagement is not recognised. It is positive on 1,696 of the 1,784 test clips, and the engagement head gives every clip a probability of at least 0.71, so it predicts ``engaged'' for every clip and its precision, recall, F1 and accuracy equal those of a constant classifier. The threshold-free area under the receiver operating characteristic curve (ROC-AUC) is 0.669. To test whether this is only an artefact of the binarisation, under which 95.1\% of clips are positive, we retrained the model with an otherwise identical pipeline in which engagement is positive only at the highest intensity (level 3), so that 45.6\% of test clips are positive. The engagement head then reaches ROC-AUC 0.594 and F1 0.618, slightly below the 0.627 of a constant-positive classifier, while the other three labels behave as before (ROC-AUC 0.585, 0.586 and 0.615). The facial-video features learned here therefore carry little information about engagement intensity on DAiSEE, in line with the engagement accuracies of 57.9\% to 64.0\% reported by single-label studies (Table~\ref{tab:priorfer}).
 
-The engagement result is not evidence of discrimination. Engagement is positive on 1,696 of the 1,784 test clips, and the engagement head assigns every test clip a probability of at least 0.71, so it predicts the positive label for every clip (no true negatives). Its precision, recall, F1 and accuracy are therefore exactly those of a constant-positive classifier and measure label prevalence rather than recognition. The threshold-free area under the receiver operating characteristic curve (ROC-AUC) in Table~\ref{tab:perlabel} (0.669) shows that the engagement scores carry some ranking information, but at the binarisation used here this does not translate into usable decisions. The label mapping makes the task nearly degenerate: 95.1\% of test clips have engagement intensity 2 or 3.
-
-To test whether the engagement result is only an artefact of this binarisation, we retrained the proposed model with an otherwise identical pipeline in which engagement is positive only at the highest intensity (level 3), so that 814 of the 1,784 test clips (45.6\%) are positive. Under this balanced definition the engagement head reaches ROC-AUC 0.594, precision 0.470, recall 0.903 and F1 0.618. This F1 is slightly below the 0.627 that a constant-positive classifier attains, and the label accuracy (0.492) is below the majority-class rate (0.544). The other three labels behave as in the main model (ROC-AUC 0.585, 0.586 and 0.615 for boredom, confusion and frustration). The weak engagement signal therefore persists when the label is balanced: the facial-video features learned here carry little information about engagement intensity on DAiSEE, in line with the modest engagement accuracies of 57.9\% to 64.0\% reported by single-label studies (Table~\ref{tab:priorfer}).
-
-This is why Macro F1 is the primary metric and we report Weighted, Micro and Samples F1 but do not rely on them: a constant engagement head inflates all three, whereas its contribution to a four-label Macro F1 is bounded at 0.244. Differences in Macro F1 between the configurations of Table~\ref{tab:multi} are therefore driven by boredom, confusion and frustration. We make no claim about engagement recognition at this binarisation. The ROC-AUC values of the three minority labels (0.570 to 0.634) are modest, which confirms that boredom, confusion and frustration remain difficult to recognise from facial video on DAiSEE.
+This is why Macro F1 is the primary metric. A constant engagement head inflates Weighted, Micro and Samples F1, but contributes at most 0.244 to a four-label Macro F1, so the differences between the configurations in Table~\ref{tab:multi} come from boredom, confusion and frustration. Their ROC-AUC values of 0.570 to 0.634 show that these states remain difficult to recognise from facial video.
 
 \begin{table}[h]
 \caption{Per-label test performance of the proposed model on the 1,784 DAiSEE test clips at the frozen validation thresholds. ROC-AUC is threshold-free}\label{tab:perlabel}
@@ -503,17 +492,11 @@ Frustration & 80 & 0.60 & 0.205 & 0.338 & 0.255 & 0.911 & 0.634 \\
 \footnotetext{\textsuperscript{a}The engagement head predicts the positive label for every test clip; these values equal those of a constant-positive predictor and reflect label prevalence rather than discrimination (Section~\ref{subsec:perlabel}).}
 \end{table}
 
-\begin{figure}[h]
-\centering
-\includegraphics{Fig4}
-\caption{Per-label precision, recall and F1 of the proposed model on the DAiSEE test split. The recall-over-precision trade-off on boredom, confusion and frustration is intentional for adaptation-oriented use}\label{fig:perlabel}
-\end{figure}
-
 Training loss decreases monotonically from 0.7605 at epoch 1 to 0.4938 at epoch 5, while validation Macro F1 peaks at epoch 1 at 0.5117 and remains between 0.4795 and 0.5000 thereafter (Fig.~\ref{fig:training}). Validation Micro F1 rises mildly from 0.6883 to 0.7348 and validation Weighted F1 stays flat around 0.76 across the run. Training loss continuing to fall after validation Macro F1 has stopped improving is the standard signature of mild overfitting reported by other CNN-plus-recurrent DAiSEE pipelines at small batch sizes. Early stopping therefore selects the epoch-1 checkpoint. This is consistent with the ImageNet-initialised backbone providing most of the usable representation early in fine-tuning \cite{ref9,ref19}, but it is equally consistent with limited learnable signal in the minority labels; longer schedules or a frozen-backbone warm-up were not explored and are left to future work.
 
 \begin{figure}[h]
 \centering
-\includegraphics{Fig5}
+\includegraphics{Fig4}
 \caption{Training loss and validation Macro F1 of the proposed model across epochs. The dotted vertical line marks the epoch-1 checkpoint selected by early stopping}\label{fig:training}
 \end{figure}
 
@@ -576,7 +559,7 @@ The training reward of the DQN policy crosses the rule-based expert level after 
 
 \begin{figure}[h]
 \centering
-\includegraphics{Fig6}
+\includegraphics{Fig5}
 \caption{Training reward trajectory of the DQN policy on Configuration B, with the evaluation-time rewards of the rule-based and random baselines as horizontal references. The baselines do not undergo training; their lines are the average evaluation reward of fixed policies. Confidence band: 1.96 standard errors across ten seeds}\label{fig:reward}
 \end{figure}
 
@@ -588,7 +571,7 @@ Generalisation separates the two configurations. The canonical-trained policy re
 
 \begin{figure}[h]
 \centering
-\includegraphics{Fig7}
+\includegraphics{Fig6}
 \caption{Per-seed normalised learning gain for both configurations. Violin shapes show the empirical distribution; the inner box reports the median and interquartile range, and each marker is one seed}\label{fig:seeds}
 \end{figure}
 
@@ -598,7 +581,7 @@ In the Configuration B evaluation episodes the simulated learner is labelled \em
 
 \begin{figure}[h]
 \centering
-\includegraphics{Fig8}
+\includegraphics{Fig7}
 \caption{Policy probe of the ten Configuration-B DQN policies: share of greedy masked actions on 2,000 observations per emotion identifier sampled consistently with Rule A (cooldowns not modelled). Each row sums to one; entries below 0.05 are not printed}\label{fig:heatmap}
 \end{figure}
 
@@ -633,11 +616,9 @@ Returning to the research questions, the answer to RQ1 is a qualified yes. Facia
 
 The learned DQN policy improved normalised learning gain by 0.073 over the rule-based expert on Configuration B (Cohen's $d = 1.57$, a 15.8\% relative improvement) and by 0.118 over the random baseline ($d = 2.56$). The interpretation is that value-based control integrates cognitive and affective penalties into a multi-step return more effectively than a hand-crafted waterfall or uniform sampling can. The pattern is consistent with prior reports that affect-aware adaptive policies outperform static or rule-based tutoring when adaptation couples knowledge and affect \cite{ref14,ref17}.
 
-Generalisation comes from exposure to learner variability rather than from architectural depth. Configuration A loses gain on unseen learners in every seed, while Configuration B transfers upward to the canonical learner, at the price of a higher seed-to-seed variance, in line with the heterogeneous-learner adaptation literature \cite{ref41} and with the real-world RL framing of generalisation \cite{ref42}. On the perception side, applying a WeightedRandomSampler on top of weighted BCE causes a harmful double correction, and jointly calibrating data, loss and decision threshold is necessary. The unified standardised pipeline introduced here makes the architectures compared on the four-state multi-label DAiSEE task directly comparable.
+The generalisation result (RQ3) comes at the price of a higher seed-to-seed variance for Configuration B and agrees with the heterogeneous-learner adaptation literature \cite{ref41} and the real-world RL view of generalisation \cite{ref42}. On the perception side, applying a WeightedRandomSampler on top of weighted BCE causes a harmful double correction, and jointly calibrating data, loss and decision threshold is necessary. The unified standardised pipeline introduced here makes the architectures compared on the four-state multi-label DAiSEE task directly comparable.
 
 The reliability profile of the perception layer defines the operating condition under which the decision layer must function in deployment: a non-discriminative engagement output and minority-label F1 between 0.224 and 0.358. This is the principal practical constraint on the integrated system. The admissibility mask limits the damage of perception errors, because it enforces its safety constraints on whatever state is perceived, but it cannot correct a misperceived state.
-
-On ethics, we conducted policy learning entirely within a synthetic learner population, with no human-subject data used for policy optimisation. Any live classroom deployment will require institutional review board approval, informed consent from learners and guardians, and a dedicated safety evaluation phase, alongside educator oversight of the admissibility mask.
 
 \subsection{Limitations}\label{subsec:limitations}
 
@@ -650,11 +631,11 @@ Several of these limitations follow from deliberate methodological choices. A co
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusion}\label{sec:conclusion}
 
-This study presented a closed-loop affect-aware intelligent tutoring framework in which facial expression recognition and reinforcement learning function as inseparable layers of one control architecture rather than as adjacent models. The FER module, trained on DAiSEE under a unified standardised multi-label protocol, achieves the highest Macro F1 (0.453) among six competing architectures retrained under the same protocol, with an overall label accuracy of 78.2\%. The DQN policy, trained across ten seeds against 10,000 heterogeneous synthetic learners, raises normalised learning gain by 0.073 over a hand-crafted affect-aware expert (Cohen's $d = 1.57$, Holm-corrected $p = 0.012$) and holds a consistent advantage on every outcome metric in both population configurations, with learning-gain effect sizes from 1.57 to 5.30. Mixed-population training transfers upward to the canonical learner, whereas the canonical-trained policy overfits and transfers downward.
+This study joined a multi-label FER model and a DQN tutoring policy in one affect-aware tutoring framework. Under a unified protocol, the FER model achieves the highest Macro F1 (0.453) of seven configurations on DAiSEE. In simulation, the DQN policy raises normalised learning gain by 0.073 over a rule-based expert (Cohen's $d = 1.57$, Holm-corrected $p = 0.012$), with learning-gain effect sizes from 1.57 to 5.30 across both learner populations.
 
 Scientifically, the study yields three findings. First, on DAiSEE, facial video carries a weak but real signal for boredom, confusion and frustration (ROC-AUC 0.57 to 0.63) and almost none for engagement intensity, and only Macro F1 and threshold-free metrics expose this, because accuracy and frequency-weighted F1 reward predicting the dominant class. Second, in a simulator built on control-value theory, flow theory and item response theory, a policy that observes affect learns tutoring decisions that beat fixed emotion-to-action rules by a large margin. Third, exposure to varied learners during training, rather than model capacity, is what lets the policy generalise to learners it has not seen. Whether these simulated gains hold for real learners remains to be tested.
 
-Four directions follow. First, a live classroom study with real webcam input is required to validate the system on human learners and to quantify the simulation-to-reality gap, since we trained the policy on simulator-derived affect with clean Gaussian noise and perfectly synchronous timing, whereas real perception produces different noise characteristics and delays. Such a study will require ethics approval, informed consent, on-device processing so that raw video need not be stored or shared, and safety rules kept under teacher control. Second, the perception layer struggles with confusion and frustration, the two rarest and visually most ambiguous labels; improving them would benefit from additional low-cost modalities such as gaze direction, head movement or speech prosody, or from a larger affective video corpus. Third, extending the state representation from a single scalar mastery to a multi-skill profile, such as one produced by Bayesian or deep knowledge tracing, would allow finer-grained pedagogical decisions, and extending the horizon from single sessions to multiple lessons would make slow-drifting states visible to the policy. Fourth, the adapter needs to map all four FER scores onto the continuous affect channels and to be connected to a live webcam front end, so that the complete loop can be run end to end; the same interface would also allow alternative FER backbones or reinforcement learning algorithms, such as PPO, to be compared.
+Four directions follow. First, a classroom study with live webcam input is needed to measure the gap between simulated and real learners; it will require ethics approval, informed consent, on-device processing so that raw video is not stored, and teacher control over the safety rules. Second, recognising confusion and frustration may benefit from additional low-cost signals such as gaze, head movement or speech, or from a larger affective video dataset. Third, a multi-skill knowledge state, for example from knowledge tracing, and multi-session episodes would allow finer and longer-term decisions. Fourth, the adapter must map all four FER scores onto the affect channels and be connected to a live webcam front end, so that the complete loop can be run.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \backmatter
