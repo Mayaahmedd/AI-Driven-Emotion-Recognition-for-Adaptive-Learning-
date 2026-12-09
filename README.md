@@ -37,4 +37,4 @@ python paper/figures_src/make_charts.py     # Figs 4-7 (needs the outputs above)
 - **Seeds:** checkpoint-selection episodes use reset seeds offset by `VAL_SEED_OFFSET` (in `RL_Module/config.py`), so they never overlap the evaluation episodes.
 
 ## Licence and citation
-Please cite the article if you use this code.
+The code is released under the MIT Licence (see `LICENSE`). This licence covers the code only, not the DAiSEE dataset, which keeps its own licence. Please cite the article if you use this code.
