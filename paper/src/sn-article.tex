@@ -187,35 +187,34 @@ Two dropout-linear-ReLU blocks, with dropout 0.5 and hidden size 256, map the cl
 
 \subsection{Adaptive tutoring as a Markov decision process}\label{subsec:mdp}
 
-We formalise the tutoring task as an MDP $\mathcal{M} = (\mathcal{S}, \mathcal{A}, P, R, \gamma)$: at each step the tutor observes the learner's state, chooses an action, and receives a reward. The discount factor $\gamma = 0.99$ sets how much the tutor values future rewards compared with immediate ones; a reward ten steps ahead still counts for $0.99^{10} \approx 90\%$ of an immediate one, so the tutor plans for the whole session rather than only the next step. The formulation follows the factored Partially Observable MDP (POMDP) of Wang et al. \cite{ref28} and the work of Ramachandran et al. \cite{ref29}. Partially observable means that the tutor cannot see everything about the learner: as with a human tutor, who cannot see inside a student's head, some of the learner's properties stay hidden from it.
+We model tutoring as an MDP $\mathcal{M} = (\mathcal{S}, \mathcal{A}, P, R, \gamma)$: at each step the tutor sees the learner's state, chooses an action and receives a reward. The discount factor $\gamma = 0.99$ makes the tutor value future rewards almost as much as immediate ones (a reward ten steps ahead counts for $0.99^{10} \approx 90\%$), so it plans for the whole session. Following Wang et al. \cite{ref28} and Ramachandran et al. \cite{ref29}, the problem is partially observable: like a human tutor, the policy cannot see everything about the learner.
 
 \subsubsection{State space and cognitive model}\label{subsubsec:state}
 
-The learner's state has six parts: one cognitive value, four emotion intensities and one emotion label:
+The learner's state has six parts:
 \begin{equation}
 \mathbf{s}_t = \left(k_t,\, e^{\mathrm{eng}}_t,\, f_t,\, c_t,\, b_t,\, \iota_t\right) \in [0,1]^5 \times \{0,1,2,3\},
 \label{eq:state}
 \end{equation}
-where $k_t$ is mastery, $e^{\mathrm{eng}}_t$ engagement, $f_t$ frustration, $c_t$ confusion, $b_t$ boredom, all between 0 and 1, and $\iota_t$ is the emotion identifier, one of the four academic emotions of Pekrun \cite{ref1}. Mastery is a single number; we do not model separate skills or individual exercises. We deliberately keep the cognitive model simple, because modelling a learner's knowledge, for example through knowledge tracing, has been studied extensively \cite{ref5,ref21,ref50}; the contribution of this work lies on the affective side, in how the learner's emotional state informs the tutor's decisions. Two things are hidden from the tutor, which makes the problem partially observable \cite{ref29}: the difficulty $d_t \in [0,1]$ of the current task, and each learner's personal traits (Section~\ref{subsubsec:population}). The tutor therefore observes:
+namely mastery $k_t$, the four emotion intensities (engagement $e^{\mathrm{eng}}_t$, frustration $f_t$, confusion $c_t$, boredom $b_t$, each between 0 and 1) and an emotion label $\iota_t$, one of Pekrun's four academic emotions \cite{ref1}. Mastery is a single number. We keep the cognitive model simple on purpose, because modelling a learner's knowledge, for example through knowledge tracing, is already well studied \cite{ref5,ref21,ref50}; our contribution is on the affective side. The task difficulty $d_t \in [0,1]$ and each learner's personal traits (Section~\ref{subsubsec:population}) are hidden from the policy \cite{ref29}, so it observes:
 \begin{equation}
 \mathbf{o}_t = \left(k_t,\, e^{\mathrm{eng}}_t,\, f_t,\, c_t,\, b_t,\, \iota_t\right)^{\top}.
 \label{eq:obs}
 \end{equation}
-An optional seventh feature records how long frustration has lasted, as the number of consecutive frustrated steps scaled to $[0,1]$.
 
-Whether the learner answers a task correctly depends on mastery and difficulty, following the logistic item-response function of Guzman and Cruz-Mercado \cite{ref21}:
+The chance of a correct answer depends on mastery minus difficulty, following the logistic item-response function of Guzman and Cruz-Mercado \cite{ref21}:
 \begin{equation}
 \Pr(\text{correct} \mid k, d) = \sigma\!\left(\beta (k - \alpha d)\right), \qquad \beta = 3.0, \ \alpha = 1.0.
 \label{eq:irt}
 \end{equation}
-In words, the chance of a correct answer depends on mastery minus difficulty. If mastery is well above the difficulty, the answer is almost surely correct; if it is well below, it is almost surely wrong; $\sigma$ is the S-shaped logistic function, and $\beta = 3$ sets how sharply the probability switches between the two.
+When mastery is well above the difficulty the answer is almost surely correct, and when it is well below it is almost surely wrong; $\beta$ sets how sharp this switch is.
 
 Mastery then changes as
 \begin{equation}
 k_{t+1} = \mathrm{clip}_{[0,1]}\!\left(k_t + g_t (1 - k_t) - \delta_t + \eta_t\right).
 \label{eq:mastery}
 \end{equation}
-At each step the learner gains a share $g_t$ of what is still left to learn, $1 - k_t$, so progress slows as mastery approaches 1. The share is $g_t = g_{\mathrm{base}}(a_t)\,\gamma_s\,\kappa(\text{correctness}_t)$: it depends on which action the tutor chose ($g_{\mathrm{base}}$, Table~\ref{tab:simconst}), on the learner's personal learning speed $\gamma_s$, and on whether the answer was correct ($\kappa$). Mastery drops slightly, by the forgetting term $\delta_t$, when the answer is wrong or engagement falls below 0.3, reflecting the link between disengagement and lost learning \cite{ref1}. A small random noise $\eta_t \sim \mathcal{N}(0, 0.02^2)$ is added, and the result is kept between 0 and 1.
+The learner gains a share $g_t = g_{\mathrm{base}}(a_t)\,\gamma_s\,\kappa(\text{correctness}_t)$ of what is left to learn, so progress slows near full mastery. This share depends on the tutor's action ($g_{\mathrm{base}}$, Table~\ref{tab:simconst}), the learner's learning speed $\gamma_s$ and whether the answer was correct ($\kappa$). Mastery drops slightly ($\delta_t$, forgetting) after a wrong answer or when engagement is below 0.3 \cite{ref1}, and small noise $\eta_t \sim \mathcal{N}(0, 0.02^2)$ is added.
 
 \subsubsection{Affective dynamics}\label{subsubsec:affect}
 
@@ -225,35 +224,33 @@ x_{t+1} = \mathrm{clip}_{[0,1]}\!\left(\lambda_x x_t + (1 - \lambda_x)\,\tau_x(a
 \qquad \varepsilon_t \sim \mathcal{N}(0, 0.03^2).
 \label{eq:affect}
 \end{equation}
-At each step, an emotion keeps part of its previous value and moves the rest of the way toward a target value $\tau_x$. This reflects the finding that academic emotions carry over from one moment to the next during tutoring \cite{ref2,ref30}. The weight $\lambda_x$ is the emotion's memory: frustration keeps 69\% of its previous value ($\lambda_f = 0.69$), engagement 60\% ($\lambda_e = 0.60$), confusion 47\% ($\lambda_c = 0.47$) and boredom 36\% ($\lambda_b = 0.36$), so frustration lingers longest and boredom changes fastest. These values are design choices of the simulator rather than measured estimates.
+Each step, an emotion keeps part of its old value and moves toward a target $\tau_x$, because academic emotions carry over from one moment to the next \cite{ref2,ref30}. The memory $\lambda_x$ is 0.69 for frustration, 0.60 for engagement, 0.47 for confusion and 0.36 for boredom, so frustration lasts longest and boredom changes fastest; these are design choices, not measured values.
 
-The target $\tau_x$ depends on how the task difficulty compares with the learner's mastery, $m_t = d_t - k_{t+1}$, following the flow theory of Csikszentmihalyi \cite{ref31}. If the task is too hard ($m_t > 0.3$), the frustration and confusion targets rise. If it is too easy ($m_t < -0.3$), the boredom target rises. If it is balanced ($|m_t| \le 0.3$), the learner is in flow and the negative targets fall. The tutor's action then shifts some targets directly (Table~\ref{tab:simconst}): a hint lowers the confusion target, encouragement lowers the frustration target, and a break raises the engagement target. These effects are modelling assumptions in the spirit of affect-aware tutoring practice \cite{ref22,ref32}. A small random noise $\varepsilon_t$ is added, and each emotion is kept between 0 and 1.
+The target follows flow theory \cite{ref31} through the gap between difficulty and mastery, $m_t = d_t - k_{t+1}$. A task that is too hard ($m_t > 0.3$) raises frustration and confusion, one that is too easy ($m_t < -0.3$) raises boredom, and a balanced task ($|m_t| \le 0.3$) lowers the negative emotions. Actions also shift targets (Table~\ref{tab:simconst}); for example, a hint lowers confusion, encouragement lowers frustration and a break raises engagement. These effects are modelling assumptions based on affect-aware tutoring practice \cite{ref22,ref32}.
 
 \subsubsection{Emotion identifier and the two thresholding rules}\label{subsubsec:rules}
 
-Two mechanisms map the continuous affective scalars to the discrete identifier $\iota$, and they operate in separate inference paths. Rule A governs synthetic training: a priority rule assigns \emph{frustrated} when $f > 0.6$, \emph{confused} when $c > 0.5$, \emph{bored} when $b > 0.5$, and \emph{engaged} otherwise, with thresholds set as simulator design parameters (intensities above the scale midpoint, with a stricter cut-off for frustration). Rule B governs real FER deployment: the FER-predicted label is accepted only when the network confidence exceeds 0.5, and the prior identifier is retained otherwise. Rule B deliberately does not reuse the per-label thresholds of Section~\ref{subsubsec:threshold}: those thresholds maximise offline F1 and are therefore recall-oriented (as low as 0.10), which would make the identifier switch on noise during live interaction. Although both rules share the numerical value 0.5, Rule A thresholds affective intensities whereas Rule B thresholds classifier confidences. The two never coexist within a single inference path.
+Two rules turn emotion values into the label $\iota$. Rule A, used in simulation, assigns \emph{frustrated} if $f > 0.6$, otherwise \emph{confused} if $c > 0.5$, otherwise \emph{bored} if $b > 0.5$, and otherwise \emph{engaged}. Rule B, for live FER, accepts the FER's label only when its confidence exceeds 0.5 and otherwise keeps the previous label. Rule B does not reuse the per-label thresholds of Section~\ref{subsubsec:threshold}, which go as low as 0.10 and would make the label flicker on noise.
 
 \subsubsection{Synthetic learner population}\label{subsubsec:population}
 
-We train against a fixed population of $N = 10{,}000$ synthetic learners, the population size used by Guzman and Cruz-Mercado \cite{ref21} for simulator pre-training. Nine heterogeneity coefficients, drawn independently from uniform distributions, parameterise each learner and govern learning rate, mismatch sensitivity, forgetting rate, patience, frustration tolerance, boredom sensitivity, engagement recovery, baseline confidence and persistence. For reporting purposes only, we classify each learner post hoc into one of four illustrative types (fast learner, slow learner, easily frustrated, patient); this classification has no effect on transition dynamics. At the start of each episode the initial state is sampled from learner-specific uniform ranges, the initial emotion identifier is set to \emph{engaged}, and the latent task difficulty is drawn uniformly and thereafter modified only by the two difficulty-adjusting interventions.
+We train against $N = 10{,}000$ simulated learners, the population size used by Guzman and Cruz-Mercado \cite{ref21}. Each learner has nine random personal traits: learning rate, sensitivity to task difficulty, forgetting rate, patience, frustration tolerance, boredom sensitivity, engagement recovery, confidence and persistence. Each session starts with a random initial state, the label \emph{engaged} and a random task difficulty, which only the \emph{simplify} and \emph{harder} actions change.
 
 \subsubsection{Transition and termination}\label{subsubsec:transition}
 
-The transition $P(\mathbf{s}_{t+1} \mid \mathbf{s}_t, a_t)$ is composed of four steps: response correctness from Eq.~(\ref{eq:irt}), the mastery update of Eq.~(\ref{eq:mastery}), the affective update of Eq.~(\ref{eq:affect}), and emotion classification under Rule A. The environment additionally tracks a persistent-frustration flag $\phi_t \in \{0,1\}$, which becomes active when frustration exceeds 0.7 for three consecutive steps and resets when it falls below 0.5. Episodes terminate on task completion ($k_{t+1} \ge 0.95$), on learner dropout ($\phi_t$ active for at least five consecutive steps), or on reaching the horizon of fifty interaction steps.
+Each step runs in order: the learner answers (Eq.~\ref{eq:irt}), mastery updates (Eq.~\ref{eq:mastery}), emotions update (Eq.~\ref{eq:affect}) and Rule A updates the label. A frustration flag $\phi_t$ turns on when frustration stays above 0.7 for three steps and off when it falls below 0.5. A session ends when mastery reaches 0.95, when the learner drops out (the flag stays on for five steps), or after 50 steps.
 
 \subsubsection{Action space and admissibility masking}\label{subsubsec:actions}
 
-Eight discrete pedagogical interventions form the action set:
+The tutor has eight actions, similar to those of other affect-aware reinforcement-learning tutors \cite{ref32}:
 \begin{equation}
 \begin{split}
 \mathcal{A} = \{\,&\text{hint},\ \text{scaffolding},\ \text{encouragement},\ \text{simplify},\\
-&\text{harder},\ \text{break},\ \text{explanation},\ \text{no-action}\,\},
+&\text{harder},\ \text{break},\ \text{explanation},\ \text{no-action}\,\}.
 \end{split}
 \label{eq:actions}
 \end{equation}
-similar to the intervention sets of affect-aware reinforcement-learning tutors \cite{ref32}. Each action induces an affect modulation vector $\tau(a_t) = (\tau_f, \tau_c, \tau_b, \tau_e)$ determining its directional influence on frustration, confusion, boredom and engagement; where an entry is context-dependent, its value is governed by the challenge-skill mismatch mechanism.
-
-A binary mask $\mathbf{m}_t \in \{0,1\}^{|\mathcal{A}|}$, computed from three safety constraints applied in priority order, enforces admissibility before action selection. A recency constraint suppresses recently executed interventions over a short cooldown horizon to prevent repetitive behaviour. The difficulty-increasing intervention is disabled when frustration exceeds its threshold or the learner is already classified as highly frustrated. Under persistent-frustration conditions, only supportive interventions remain admissible. We define a separate emotion-to-action compatibility mapping solely for post-hoc evaluation of pedagogical alignment; we do not use it during training or reward computation and does not influence policy learning. The cooldown lengths, the frustration threshold of the difficulty-increase constraint, the base learning increments $g_{\mathrm{base}}(a)$ and the action-specific affect targets $\tau_x(a)$ appear in Table~\ref{tab:simconst}.
+Before each choice, a safety mask $\mathbf{m}_t \in \{0,1\}^{|\mathcal{A}|}$ removes unsafe actions: an action cannot be repeated before its cooldown ends, \emph{harder} is blocked when frustration is above 0.6 or the label is \emph{frustrated}, and under persistent frustration only supportive actions remain. Table~\ref{tab:simconst} lists each action's learning gain, emotion targets and cooldown. A separate emotion-to-action list is used only afterwards, to measure alignment, and never in training or reward.
 
 \begin{table}[h]
 \caption{Pedagogical actions: base learning increment $g_{\mathrm{base}}(a)$, action-specific affect targets $\tau_x(a)$ and cooldown length (steps)}\label{tab:simconst}
@@ -276,17 +273,17 @@ No-action & 0.00 & m & m & m & m & 0 \\
 
 \subsubsection{Reward function}\label{subsubsec:reward}
 
-The reward is a multi-objective scalar combining cognitive gain with affective regulation, in the spirit of the multi-objective rewards of affect-aware tutors \cite{ref14,ref32}:
+The reward combines learning progress with the learner's emotions, in the spirit of other affect-aware tutors \cite{ref14,ref32}:
 \begin{equation}
 r_t = \mathrm{clip}_{[-1,1]}\!\left(w_k \Delta k_{\mathrm{norm}} + w_e e^{\mathrm{eng}}_{t+1} - w_f f_{t+1} - w_b b_{t+1} - w_c c_{t+1}\right),
 \label{eq:reward}
 \end{equation}
-where the cognitive term is the normalised learning gain of Hake \cite{ref33}, defined on the remaining mastery headroom:
+where learning progress is Hake's normalised gain \cite{ref33}, the share of the remaining mastery gained in one step:
 \begin{equation}
 \Delta k_{\mathrm{norm}} = \mathrm{clip}\!\left(\frac{k_{t+1} - k_t}{1 - k_t + \epsilon},\, -1,\, 1\right), \qquad \epsilon = 10^{-8}.
 \label{eq:gain}
 \end{equation}
-The active weights are $(w_k, w_e, w_f, w_b, w_c) = (0.35, 0.20, 0.15, 0.15, 0.15)$, selected by comparing five weight presets. Before clipping, we subtract two penalties: $w_f$ when the persistent-frustration flag is active, and 0.02 when no-action is chosen while confusion or frustration exceeds 0.4. Clipping to $[-1,1]$ follows the value-stability prescription of Mnih et al. \cite{ref34}.
+The tutor earns reward for learning and engagement and loses reward for frustration, boredom and confusion, with weights $(w_k, w_e, w_f, w_b, w_c) = (0.35, 0.20, 0.15, 0.15, 0.15)$, chosen by comparing five weight presets. Two penalties apply: $w_f$ while persistent frustration lasts, and 0.02 for choosing no-action while confusion or frustration is above 0.4. The reward is kept between $-1$ and 1 for stable training \cite{ref34}.
 
 \subsection{DQN architecture and training}\label{subsec:dqn}
 

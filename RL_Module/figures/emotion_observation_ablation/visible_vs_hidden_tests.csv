@@ -1,0 +1,4 @@
+metric,emotions_visible_mean,emotions_hidden_mean,difference,visible_std,hidden_std,cohens_d,t,p_raw,p_holm
+learning_gain,0.5325,0.5737,-0.0412,0.0646,0.0388,-0.774,-1.73,0.1044,0.3133
+success_rate,0.2784,0.3468,-0.0684,0.1217,0.0726,-0.683,-1.526,0.1482,0.3133
+mean_episode_reward,2.2872,2.0785,0.2088,0.2315,0.3295,0.733,1.639,0.1205,0.3133

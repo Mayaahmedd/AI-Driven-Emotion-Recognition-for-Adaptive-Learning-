@@ -1,0 +1,74 @@
+{
+  "configuration": "B_realistic_mixed",
+  "seeds": [
+    42,
+    7,
+    13,
+    21,
+    99,
+    314,
+    555,
+    777,
+    888,
+    999
+  ],
+  "obs_ablation": "knowledge_only",
+  "tests": [
+    {
+      "metric": "learning_gain",
+      "emotions_visible_mean": 0.5325,
+      "emotions_hidden_mean": 0.5737,
+      "difference": -0.0412,
+      "visible_std": 0.0646,
+      "hidden_std": 0.0388,
+      "cohens_d": -0.774,
+      "t": -1.73,
+      "p_raw": 0.1044,
+      "p_holm": 0.3133
+    },
+    {
+      "metric": "success_rate",
+      "emotions_visible_mean": 0.2784,
+      "emotions_hidden_mean": 0.3468,
+      "difference": -0.0684,
+      "visible_std": 0.1217,
+      "hidden_std": 0.0726,
+      "cohens_d": -0.683,
+      "t": -1.526,
+      "p_raw": 0.1482,
+      "p_holm": 0.3133
+    },
+    {
+      "metric": "mean_episode_reward",
+      "emotions_visible_mean": 2.2872,
+      "emotions_hidden_mean": 2.0785,
+      "difference": 0.2088,
+      "visible_std": 0.2315,
+      "hidden_std": 0.3295,
+      "cohens_d": 0.733,
+      "t": 1.639,
+      "p_raw": 0.1205,
+      "p_holm": 0.3133
+    }
+  ],
+  "hidden_action_shares": {
+    "hint": 0.1034,
+    "scaffold": 0.3846,
+    "encouragement": 0.0334,
+    "simplify_problem": 0.0077,
+    "harder_problem": 0.2904,
+    "break": 0.0012,
+    "explanation": 0.1793,
+    "no_action": 0.0
+  },
+  "visible_action_shares": {
+    "hint": 0.0262,
+    "scaffold": 0.4456,
+    "encouragement": 0.1055,
+    "simplify_problem": 0.0385,
+    "harder_problem": 0.1837,
+    "break": 0.003,
+    "explanation": 0.1706,
+    "no_action": 0.0269
+  }
+}

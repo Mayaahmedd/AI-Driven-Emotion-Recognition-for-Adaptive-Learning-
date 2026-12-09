@@ -1,0 +1,48 @@
+  B_realistic_mixed seed=42: lg=0.620 succ=0.436 adapt=0.853 entropy=1.045 dom=0.48 (30s)
+  B_realistic_mixed seed=7: lg=0.540 succ=0.272 adapt=0.519 entropy=1.158 dom=0.49 (29s)
+  B_realistic_mixed seed=13: lg=0.620 succ=0.426 adapt=0.749 entropy=1.077 dom=0.54 (29s)
+  B_realistic_mixed seed=21: lg=0.622 succ=0.438 adapt=0.752 entropy=1.161 dom=0.48 (28s)
+  B_realistic_mixed seed=99: lg=0.570 succ=0.348 adapt=0.756 entropy=1.231 dom=0.48 (29s)
+  B_realistic_mixed seed=314: lg=0.527 succ=0.318 adapt=0.489 entropy=1.441 dom=0.34 (29s)
+  B_realistic_mixed seed=555: lg=0.560 succ=0.326 adapt=0.640 entropy=1.385 dom=0.37 (29s)
+  B_realistic_mixed seed=777: lg=0.530 succ=0.236 adapt=0.579 entropy=1.222 dom=0.48 (29s)
+  B_realistic_mixed seed=888: lg=0.547 succ=0.282 adapt=0.530 entropy=1.242 dom=0.45 (29s)
+  B_realistic_mixed seed=999: lg=0.602 succ=0.386 adapt=0.720 entropy=1.190 dom=0.50 (29s)
+[
+  {
+    "metric": "learning_gain",
+    "emotions_visible_mean": 0.5325,
+    "emotions_hidden_mean": 0.5737,
+    "difference": -0.0412,
+    "visible_std": 0.0646,
+    "hidden_std": 0.0388,
+    "cohens_d": -0.774,
+    "t": -1.73,
+    "p_raw": 0.1044,
+    "p_holm": 0.3133
+  },
+  {
+    "metric": "success_rate",
+    "emotions_visible_mean": 0.2784,
+    "emotions_hidden_mean": 0.3468,
+    "difference": -0.0684,
+    "visible_std": 0.1217,
+    "hidden_std": 0.0726,
+    "cohens_d": -0.683,
+    "t": -1.526,
+    "p_raw": 0.1482,
+    "p_holm": 0.3133
+  },
+  {
+    "metric": "mean_episode_reward",
+    "emotions_visible_mean": 2.2872,
+    "emotions_hidden_mean": 2.0785,
+    "difference": 0.2088,
+    "visible_std": 0.2315,
+    "hidden_std": 0.3295,
+    "cohens_d": 0.733,
+    "t": 1.639,
+    "p_raw": 0.1205,
+    "p_holm": 0.3133
+  }
+]
