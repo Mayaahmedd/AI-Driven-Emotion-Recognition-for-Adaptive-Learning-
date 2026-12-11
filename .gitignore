@@ -151,3 +151,12 @@ paper/backups/
 .claude/
 .pytest_cache/
 *.code-workspace
+
+# Demo: keep the policies and the case-study trace; never commit recordings, frames or FER weights
+!demo/policies/*.zip
+!demo/outputs/
+demo/outputs/*/
+demo/recordings/
+demo/weights/
+# Demo: local DAiSEE clips (DAiSEE licence; never commit)
+demo/daisee/

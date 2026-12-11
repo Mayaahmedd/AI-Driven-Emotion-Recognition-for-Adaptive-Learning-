@@ -11,6 +11,7 @@ The system has two parts:
 
 ### FER results (Tables 5–8, Fig 4)
 - **Reported model:** `FER_Module/exp38_multilabel_resnet_se_bilstm2_attention_24frames/`. This folder holds the code and the exact test predictions, training log and reports behind the tables. Training ran on a Kaggle T4 GPU; see the folder's README.
+- **Trained weights:** `best_model.pt` (123 MB) is not in git. Download it from Zenodo: [doi.org/10.5281/zenodo.25012073](https://doi.org/10.5281/zenodo.25012073). Load it with `ResNet50SEBiLSTM2AttentionMultilabel` in `FER_Module/exp38_multilabel_resnet_se_bilstm2_attention_24frames/src_exp38/model_exp38.py`.
 - **Engagement re-binarisation (level 3 only):** `FER_Module/exp42_engagement_level3/`.
 - **Compared models and earlier experiments:** `FER_Module/experiments/`. Its README lists which folder gives each row of Tables 5, 6 and 8.
 - **Data:** DAiSEE must be obtained from its authors under the DAiSEE licence. Frames and labels are not redistributed here.
